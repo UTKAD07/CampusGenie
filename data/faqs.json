@@ -1,0 +1,106 @@
+[
+  {
+    "id": "faq-adm-1",
+    "category": "Admissions",
+    "question": "What documents are needed during BCA admission?",
+    "answer": "SAMPLE: Placeholder documents include 10th and 12th/PUC marks cards, transfer certificate, recent passport-size photographs, and valid ID proof. Replace with the official KLE Society's College of BCA, Gokak checklist before launch.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-adm-2",
+    "category": "Admissions",
+    "question": "Who is eligible to apply for the BCA program?",
+    "answer": "SAMPLE: Eligibility depends on current university norms for PUC / 10+2 completion. Confirm exact stream and percentage requirements with the college admissions office.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-adm-3",
+    "category": "Admissions",
+    "question": "Where do I submit my completed admission form?",
+    "answer": "SAMPLE: Forms are submitted at the campus admissions desk during office hours. Check official circulars for exact dates and desk locations.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-fee-1",
+    "category": "Fees",
+    "question": "What is the annual tuition fee for BCA?",
+    "answer": "SAMPLE: No official fee amount is stored yet. Verified tuition and exam fees will be added only after uploading an approved fee sheet from the college accounts office.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-fee-2",
+    "category": "Fees",
+    "question": "Are scholarships or fee concessions available?",
+    "answer": "SAMPLE: Placeholder note — students can enquire at the accounts desk about applicable government or institutional scholarships once official guidelines are uploaded.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-dep-1",
+    "category": "Departments",
+    "question": "Which courses are covered by CampusGenie right now?",
+    "answer": "SAMPLE: This version covers sample content for the BCA department at KLE Society's College of BCA, Gokak only.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-dep-2",
+    "category": "Departments",
+    "question": "What core areas does the BCA program focus on?",
+    "answer": "SAMPLE: Placeholder overview — programming fundamentals, data structures, database management, web development, operating systems, and a final project across six semesters.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-aca-1",
+    "category": "Academics",
+    "question": "How is internal assessment structured?",
+    "answer": "SAMPLE: Placeholder policy combines internal tests, lab records, assignments, and attendance. Verify official weightage in the approved university syllabus.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-aca-2",
+    "category": "Academics",
+    "question": "Where can students view semester exam timetables?",
+    "answer": "SAMPLE: Exam timetables are posted on the campus notice board and shared by faculty coordinators when finalized.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-fac-1",
+    "category": "Facilities",
+    "question": "What are the computer lab and library timings?",
+    "answer": "SAMPLE: Placeholder hours list 9:00 AM to 5:00 PM on working weekdays. Confirm real operating hours with the campus office.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-fac-2",
+    "category": "Facilities",
+    "question": "Can students use the lab for project practice?",
+    "answer": "SAMPLE: Placeholder rule — free slots may be used with permission from the lab in-charge during working hours, with sample capacity for one batch per scheduled session.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-evt-1",
+    "category": "Events",
+    "question": "What types of events appear in the campus calendar?",
+    "answer": "SAMPLE: Placeholder entries include freshers' orientation, coding workshops, guest talks, and an annual college tech event.",
+    "source": "FAQ",
+    "isSample": true
+  },
+  {
+    "id": "faq-evt-2",
+    "category": "Events",
+    "question": "How do students register for upcoming workshops?",
+    "answer": "SAMPLE: Registration details are announced with each official circular. Live event lookup is not included in this version.",
+    "source": "FAQ",
+    "isSample": true
+  }
+]
