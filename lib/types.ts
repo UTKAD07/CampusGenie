@@ -1,5 +1,7 @@
 export type Persona = "student" | "faculty";
 
+export type AppLanguage = "en" | "hi" | "mr" | "kn";
+
 export type FaqCategory =
   | "Admissions"
   | "Fees"
@@ -8,11 +10,23 @@ export type FaqCategory =
   | "Facilities"
   | "Events";
 
+export type DocumentType = "handbook" | "syllabus" | "events";
+
+export const DOCUMENT_TYPE_OPTIONS: Array<{
+  value: DocumentType;
+  label: string;
+}> = [
+  { value: "handbook", label: "Handbook" },
+  { value: "syllabus", label: "Syllabus" },
+  { value: "events", label: "Events" },
+];
+
 export interface SourceCitation {
   id: string;
   source: string;
   page?: number;
   category: FaqCategory;
+  documentType?: DocumentType | "faq";
   excerpt: string;
   isSample: boolean;
 }
@@ -25,6 +39,7 @@ export interface ChatMessageItem {
   sources?: SourceCitation[];
   variant?: "normal" | "unknown" | "error";
   isSample?: boolean;
+  isStreaming?: boolean;
   retryPrompt?: string;
 }
 

@@ -1,6 +1,8 @@
 "use client";
 
+import { UNKNOWN_ANSWERS, matchesUnknownAnswer } from "@/lib/i18n";
 import type { ChatMessageItem } from "@/lib/types";
+import { useLanguage } from "./LanguageProvider";
 import { SourceList } from "./SourceList";
 
 interface ChatMessageProps {
@@ -9,6 +11,8 @@ interface ChatMessageProps {
 }
 
 export function ChatMessage({ message, onRetry }: ChatMessageProps) {
+  const { language, t } = useLanguage();
+
   if (message.role === "user") {
     return (
       <div className="cg-enter flex justify-end">
@@ -17,7 +21,7 @@ export function ChatMessage({ message, onRetry }: ChatMessageProps) {
             <p className="whitespace-pre-wrap">{message.text}</p>
           </div>
           <div className="mt-1.5 flex items-center justify-end gap-2 text-[11px] text-[#7f7f87] tabular-nums">
-            <span>You</span>
+            <span>{t.chat.you}</span>
             <span aria-hidden="true">·</span>
             <span>{message.timestamp}</span>
           </div>
@@ -28,6 +32,10 @@ export function ChatMessage({ message, onRetry }: ChatMessageProps) {
 
   const isError = message.variant === "error";
   const isUnknown = message.variant === "unknown";
+  const displayText =
+    isUnknown && matchesUnknownAnswer(message.text)
+      ? UNKNOWN_ANSWERS[language]
+      : message.text;
 
   return (
     <div className="cg-enter flex justify-start">
@@ -44,12 +52,17 @@ export function ChatMessage({ message, onRetry }: ChatMessageProps) {
           {/* Header line */}
           <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px]">
             <span className="font-medium text-white">CampusGenie</span>
-            {message.isSample && <span className="sample-tag">Sample</span>}
-            {isUnknown && (
-              <span className="text-[#9a9a9a]">· No matching source found</span>
+            {message.isSample && !message.isStreaming && (
+              <span className="sample-tag">{t.chat.sampleTag}</span>
+            )}
+            {message.isStreaming && (
+              <span className="text-[#9a9a9a]">· {t.chat.typing}</span>
+            )}
+            {isUnknown && !message.isStreaming && (
+              <span className="text-[#9a9a9a]">· {t.chat.noSource}</span>
             )}
             {isError && (
-              <span className="text-red-300">· Request failed</span>
+              <span className="text-red-300">· {t.chat.requestFailed}</span>
             )}
           </div>
 
@@ -58,7 +71,13 @@ export function ChatMessage({ message, onRetry }: ChatMessageProps) {
               isError ? "text-red-100" : isUnknown ? "text-[#d8d8d8]" : "text-[#f2f2f5]"
             }`}
           >
-            {message.text}
+            {displayText}
+            {message.isStreaming && (
+              <span
+                className="ml-0.5 inline-block h-[14px] w-[2px] align-middle bg-white/75 animate-pulse"
+                aria-hidden="true"
+              />
+            )}
           </p>
 
           {/* Error retry action */}
@@ -82,22 +101,26 @@ export function ChatMessage({ message, onRetry }: ChatMessageProps) {
                   <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                   <polyline points="3 3 3 8 8 8" />
                 </svg>
-                Retry
+                {t.chat.retry}
               </button>
               <span className="text-[12px] text-red-200/75">
-                Click Retry to ask again.
+                {t.chat.retryHint}
               </span>
             </div>
           )}
 
-          {/* Sources only render for normal grounded answers (never unknown or error) */}
-          {!isError && !isUnknown && message.sources && message.sources.length > 0 && (
-            <SourceList sources={message.sources} />
-          )}
+          {/* Sources only render once a normal grounded answer has finished */}
+          {!message.isStreaming &&
+            !isError &&
+            !isUnknown &&
+            message.sources &&
+            message.sources.length > 0 && (
+              <SourceList sources={message.sources} />
+            )}
         </div>
 
         <div className="mt-1.5 flex items-center gap-2 text-[11px] text-[#7f7f87] tabular-nums">
-          <span>Assistant</span>
+          <span>{t.chat.assistant}</span>
           <span aria-hidden="true">·</span>
           <span>{message.timestamp}</span>
         </div>

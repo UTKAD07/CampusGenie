@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 
-export const CHAT_MODEL = "gemini-3.8-flash";
+export const CHAT_MODEL = "gemini-3.5-flash-lite";
 
 let cachedClient: GoogleGenAI | null = null;
 let cachedKey: string | undefined;

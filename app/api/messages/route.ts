@@ -1,40 +1,45 @@
 import { NextResponse } from "next/server";
 import {
-  describeMongoError,
-  getMessagesCollection,
-  getMongoConfigStatus,
-} from "@/lib/mongodb";
+  forbiddenOriginResponse,
+  getAuthSessionFromRequest,
+  unauthorizedResponse,
+  verifySameOriginRequest,
+} from "@/lib/auth";
+import { SERVER_MESSAGES, normalizeLanguage } from "@/lib/i18n";
+import { getMessagesCollection, getMongoConfigStatus } from "@/lib/mongodb";
 import { SESSION_HEADER_NAME, normalizeSessionId } from "@/lib/session";
 
 const MAX_HISTORY_MESSAGES = 200;
 
 export async function GET(request: Request) {
+  const language = normalizeLanguage(request.headers.get("x-language"));
+  const msg = SERVER_MESSAGES[language];
+
+  const authSession = getAuthSessionFromRequest(request);
+  if (!authSession) {
+    return unauthorizedResponse(msg.authSignInRequiredHistory);
+  }
+
   const sessionId = normalizeSessionId(
     request.headers.get(SESSION_HEADER_NAME)
   );
 
   if (!sessionId) {
     return NextResponse.json(
-      { error: "A valid browser session ID is required to load chat history." },
+      { error: msg.chatSessionInvalid },
       { status: 400 }
     );
   }
 
   const configStatus = getMongoConfigStatus();
   if (configStatus !== "valid") {
-    const { status, message } = describeMongoError(
-      new Error(
-        configStatus === "missing"
-          ? "MONGODB_URI_MISSING"
-          : "MONGODB_URI_INVALID_SCHEME"
-      )
-    );
+    console.error(`[/api/messages GET] History storage unavailable (${configStatus}).`);
     return NextResponse.json(
       {
-        error: message,
+        error: msg.chatHistoryReadFailed,
         configured: false,
       },
-      { status }
+      { status: 503 }
     );
   }
 
@@ -77,20 +82,36 @@ export async function GET(request: Request) {
       configured: true,
     });
   } catch (error) {
-    console.error("[/api/messages GET] MongoDB read failed:", error);
-    const { status, message } = describeMongoError(error);
-    return NextResponse.json({ error: message }, { status });
+    console.error("[/api/messages GET] History read failed:", error);
+    return NextResponse.json(
+      {
+        error: msg.chatHistoryReadFailed,
+      },
+      { status: 503 }
+    );
   }
 }
 
 export async function DELETE(request: Request) {
+  const language = normalizeLanguage(request.headers.get("x-language"));
+  const msg = SERVER_MESSAGES[language];
+
+  if (!verifySameOriginRequest(request)) {
+    return forbiddenOriginResponse(msg.originInvalid);
+  }
+
+  const authSession = getAuthSessionFromRequest(request);
+  if (!authSession) {
+    return unauthorizedResponse(msg.authSignInRequiredHistory);
+  }
+
   const sessionId = normalizeSessionId(
     request.headers.get(SESSION_HEADER_NAME)
   );
 
   if (!sessionId) {
     return NextResponse.json(
-      { error: "A valid browser session ID is required." },
+      { error: msg.chatSessionInvalid },
       { status: 400 }
     );
   }
@@ -109,8 +130,10 @@ export async function DELETE(request: Request) {
       configured: true,
     });
   } catch (error) {
-    console.error("[/api/messages DELETE] MongoDB delete failed:", error);
-    const { status, message } = describeMongoError(error);
-    return NextResponse.json({ error: message }, { status });
+    console.error("[/api/messages DELETE] History delete failed:", error);
+    return NextResponse.json(
+      { error: msg.chatHistoryDeleteFailed },
+      { status: 503 }
+    );
   }
 }

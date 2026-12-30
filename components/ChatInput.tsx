@@ -2,6 +2,7 @@
 
 import type { FormEvent, KeyboardEvent } from "react";
 import { MAX_QUESTION_LENGTH } from "@/lib/sample-knowledge";
+import { useLanguage } from "./LanguageProvider";
 
 interface ChatInputProps {
   value: string;
@@ -16,8 +17,11 @@ export function ChatInput({
   onChange,
   onSubmit,
   disabled = false,
-  placeholder = "Ask about admissions, labs, academics, or events...",
+  placeholder,
 }: ChatInputProps) {
+  const { t } = useLanguage();
+  const resolvedPlaceholder = placeholder ?? t.chat.inputPlaceholder;
+
   const trimmedLength = value.trim().length;
   const charCount = value.length;
   const isOverLimit = charCount > MAX_QUESTION_LENGTH;
@@ -37,11 +41,11 @@ export function ChatInput({
   };
 
   const disabledReason = disabled
-    ? "Waiting for a reply…"
+    ? t.chat.waitingHint
     : isOverLimit
-    ? `Shorten your message to ${MAX_QUESTION_LENGTH} characters or fewer.`
+    ? t.chat.overLimitHint
     : trimmedLength === 0
-    ? "Type a question to enable Send"
+    ? t.chat.typeToEnable
     : "";
 
   return (
@@ -55,7 +59,7 @@ export function ChatInput({
     >
       <div className="flex items-end gap-2">
         <label htmlFor="campus-chat-input" className="sr-only">
-          Ask CampusGenie a question
+          {t.chat.inputAriaLabel}
         </label>
         <textarea
           id="campus-chat-input"
@@ -65,16 +69,16 @@ export function ChatInput({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={disabled}
-          placeholder={disabled ? "Waiting for response..." : placeholder}
+          placeholder={disabled ? t.chat.inputWaiting : resolvedPlaceholder}
           className="flex-1 resize-none bg-transparent px-2.5 py-2 text-[14.5px] leading-relaxed text-white placeholder:text-[#7f7f87] focus:outline-none disabled:opacity-60 min-h-[42px] max-h-[140px]"
         />
         <button
           type="submit"
           disabled={!canSend}
-          title={disabledReason || "Send question"}
+          title={disabledReason || t.chat.sendTitle}
           className="btn-solid h-[42px] px-4 text-[13.5px] whitespace-nowrap shrink-0"
         >
-          <span>Send</span>
+          <span>{t.chat.send}</span>
           <svg
             className="h-3.5 w-3.5 shrink-0"
             viewBox="0 0 24 24"
@@ -91,11 +95,7 @@ export function ChatInput({
         </button>
       </div>
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-2 pb-0.5 text-[11px] text-[#7f7f87]">
-        <span>
-          {canSend
-            ? "Enter to send · Shift + Enter for new line"
-            : disabledReason}
-        </span>
+        <span>{canSend ? t.chat.sendHint : disabledReason}</span>
         <span
           className={`tabular-nums ${
             isOverLimit
@@ -105,9 +105,12 @@ export function ChatInput({
               : "text-[#7f7f87]"
           }`}
         >
-          {charCount}/{MAX_QUESTION_LENGTH} characters
+          {charCount}/{MAX_QUESTION_LENGTH} {t.chat.charactersLabel}
         </span>
       </div>
+      <p className="border-t border-white/8 px-2 pt-1.5 text-[11px] leading-snug text-[#7f7f87]">
+        {t.chat.anonymousUnansweredNote}
+      </p>
     </form>
   );
 }

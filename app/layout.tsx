@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Instrument_Serif } from "next/font/google";
+import { AuthProvider } from "@/components/AuthProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
+import { SignInModal } from "@/components/SignInModal";
 import "./globals.css";
 
 const inter = Inter({
@@ -32,7 +35,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-black text-white selection:bg-white/20 selection:text-white">
         <div className="ambient-bg" aria-hidden="true" />
         <div className="grain" aria-hidden="true" />
-        <div className="relative z-10 min-h-dvh">{children}</div>
+        <LanguageProvider>
+          <AuthProvider>
+            <div className="relative z-10 min-h-dvh">{children}</div>
+            <SignInModal />
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

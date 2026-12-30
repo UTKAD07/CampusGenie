@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FaqItem } from "@/lib/types";
+import { useLanguage } from "./LanguageProvider";
 
 interface FaqAccordionProps {
   items: FaqItem[];
@@ -9,11 +10,12 @@ interface FaqAccordionProps {
 
 export function FaqAccordion({ items }: FaqAccordionProps) {
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const { t } = useLanguage();
 
   if (!items.length) {
     return (
       <div className="rounded-[12px] border border-white/14 bg-[#0b0b0e] px-5 py-8 text-center text-[14px] text-[#9a9a9a]">
-        No questions in this category yet.
+        {t.faq.emptyCategory}
       </div>
     );
   }
@@ -55,13 +57,15 @@ export function FaqAccordion({ items }: FaqAccordionProps) {
                   {item.answer}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#8d8d95]">
-                  <span>Source: {item.source}</span>
+                  <span>
+                    {t.faq.sourceLabel} {item.source}
+                  </span>
                   <span aria-hidden="true">·</span>
-                  <span>{item.category}</span>
+                  <span>{t.chat.faqCategories[item.category] ?? item.category}</span>
                   {item.isSample && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="sample-tag">Sample</span>
+                      <span className="sample-tag">{t.faq.sampleBadge}</span>
                     </>
                   )}
                 </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Persona } from "@/lib/types";
+import { useLanguage } from "./LanguageProvider";
 
 interface PersonaSelectorProps {
   value: Persona;
@@ -8,10 +9,12 @@ interface PersonaSelectorProps {
 }
 
 export function PersonaSelector({ value, onChange }: PersonaSelectorProps) {
+  const { t } = useLanguage();
+
   return (
     <div
       role="radiogroup"
-      aria-label="Response style"
+      aria-label={t.chat.personaLabel}
       className="inline-flex items-center gap-1 rounded-[8px] border border-white/14 bg-[#0b0b0e] p-1 shrink-0"
     >
       {(["student", "faculty"] as const).map((option) => {
@@ -29,7 +32,7 @@ export function PersonaSelector({ value, onChange }: PersonaSelectorProps) {
                 : "text-[#9a9a9a] hover:text-white border border-transparent"
             }`}
           >
-            {option === "student" ? "Student" : "Faculty"}
+            {option === "student" ? t.chat.student : t.chat.faculty}
           </button>
         );
       })}

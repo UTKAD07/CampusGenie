@@ -3,10 +3,15 @@ import faqsData from "@/data/faqs.json";
 import { ADMIN_PASSWORD_HEADER, verifyAdminPassword } from "@/lib/admin-auth";
 import { EMBEDDING_DIMENSIONS, generateEmbeddingsBatch } from "@/lib/embeddings";
 import {
-  describeMongoError,
-  getChunksCollection,
-  getMongoConfigStatus,
-} from "@/lib/mongodb";
+  buildFaqVectorId,
+  deleteVectorsBatched,
+  describePineconeError,
+  getPineconeConfigStatus,
+  getPineconeIndexInfo,
+  listAllVectorIds,
+  upsertVectorsBatched,
+  type PineconeVectorRecord,
+} from "@/lib/pinecone";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import type { FaqItem } from "@/lib/types";
 
@@ -43,13 +48,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const mongoStatus = getMongoConfigStatus();
-  if (mongoStatus !== "valid") {
-    const { status, message } = describeMongoError(
+  const pineconeStatus = getPineconeConfigStatus();
+  if (pineconeStatus !== "valid") {
+    const { status, message } = describePineconeError(
       new Error(
-        mongoStatus === "missing"
-          ? "MONGODB_URI_MISSING"
-          : "MONGODB_URI_INVALID_SCHEME"
+        pineconeStatus === "missing_key"
+          ? "PINECONE_API_KEY_MISSING"
+          : "PINECONE_INDEX_MISSING"
       )
     );
     return NextResponse.json({ error: message }, { status });
@@ -64,7 +69,16 @@ export async function POST(request: Request) {
   }
 
   try {
-    const collection = await getChunksCollection();
+    const info = await getPineconeIndexInfo();
+    if (info.mode === "documents" && !info.vectorField) {
+      const err = describePineconeError(
+        new Error(
+          `PINECONE_DENSE_FIELD_MISSING:${info.schemaSummary || info.schemaFieldNames.join(",")}`
+        )
+      );
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+
     const passages = faqs.map(
       (faq) => `Question: ${faq.question}\nAnswer: ${faq.answer}`
     );
@@ -73,52 +87,53 @@ export async function POST(request: Request) {
       "RETRIEVAL_DOCUMENT",
       4
     );
-    const validKeys: string[] = [];
+
+    const existingIds = await listAllVectorIds("faq:");
+    const existingSet = new Set(existingIds);
+    const nowIso = new Date().toISOString();
+
+    const records: PineconeVectorRecord[] = [];
+    const validKeySet = new Set<string>();
     let inserted = 0;
     let updated = 0;
-    const now = new Date();
 
     for (let i = 0; i < faqs.length; i += 1) {
       const faq = faqs[i];
-      const chunkKey = `faq:${faq.id}`;
-      validKeys.push(chunkKey);
+      const id = buildFaqVectorId(faq.id);
+      validKeySet.add(id);
 
-      const result = await collection.updateOne(
-        { chunkKey },
-        {
-          $set: {
-            chunkKey,
-            text: passages[i],
-            source: faq.source || "FAQ",
-            page: null,
-            category: faq.category,
-            embedding: embeddings[i],
-            isSample: Boolean(faq.isSample),
-            addedAt: now,
-          },
-        },
-        { upsert: true }
-      );
-
-      if (result.upsertedCount > 0) {
-        inserted += 1;
-      } else {
+      if (existingSet.has(id)) {
         updated += 1;
+      } else {
+        inserted += 1;
       }
+
+      records.push({
+        id,
+        values: embeddings[i],
+        metadata: {
+          text: passages[i],
+          source: faq.source || "FAQ",
+          type: "faq",
+          isSample: Boolean(faq.isSample),
+          category: faq.category,
+          addedAt: nowIso,
+        },
+      });
     }
 
-    // Remove any old FAQ chunks that were deleted from data/faqs.json
-    const cleanup = await collection.deleteMany({
-      source: "FAQ",
-      chunkKey: { $nin: validKeys },
-    });
+    // Upsert all new/updated vectors first, then delete only removed FAQ IDs
+    await upsertVectorsBatched(records);
+
+    const staleIds = existingIds.filter((id) => !validKeySet.has(id));
+    await deleteVectorsBatched(staleIds);
 
     return NextResponse.json({
       ok: true,
       total: faqs.length,
       inserted,
       updated,
-      removed: cleanup.deletedCount,
+      removed: staleIds.length,
       dimensions: EMBEDDING_DIMENSIONS,
     });
   } catch (error) {
@@ -135,7 +150,11 @@ export async function POST(request: Request) {
       );
     }
 
-    if (lower.includes("429") || lower.includes("resource_exhausted") || lower.includes("quota")) {
+    if (
+      lower.includes("429") ||
+      lower.includes("resource_exhausted") ||
+      lower.includes("quota")
+    ) {
       return NextResponse.json(
         {
           error:
@@ -173,10 +192,10 @@ export async function POST(request: Request) {
     }
 
     console.error("[/api/admin/load-faqs] Failed:", error);
-    const mongoErr = describeMongoError(error);
+    const pineconeErr = describePineconeError(error);
     return NextResponse.json(
-      { error: mongoErr.message },
-      { status: mongoErr.status }
+      { error: pineconeErr.message },
+      { status: pineconeErr.status }
     );
   }
 }

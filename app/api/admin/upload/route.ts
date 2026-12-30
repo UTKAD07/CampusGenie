@@ -4,23 +4,39 @@ import { ADMIN_PASSWORD_HEADER, verifyAdminPassword } from "@/lib/admin-auth";
 import { EMBEDDING_DIMENSIONS, generateEmbeddingsBatch } from "@/lib/embeddings";
 import { getGeminiClient } from "@/lib/gemini";
 import {
-  describeMongoError,
-  getChunksCollection,
-  getMongoConfigStatus,
-  type StoredChunkDoc,
-} from "@/lib/mongodb";
-import {
   MAX_CHUNKS_PER_DOCUMENT,
   MAX_PDF_BYTES,
   isPdfMagicHeader,
   sanitizePdfFilename,
   splitPageIntoChunks,
 } from "@/lib/pdf-chunks";
+import {
+  buildPdfVectorId,
+  buildPdfVectorPrefix,
+  deleteVectorsBatched,
+  describePineconeError,
+  getPineconeConfigStatus,
+  getPineconeIndexInfo,
+  listAllVectorIds,
+  upsertVectorsBatched,
+  type PineconeVectorRecord,
+} from "@/lib/pinecone";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { FAQ_CATEGORIES } from "@/lib/sample-data";
-import type { FaqCategory } from "@/lib/types";
+import {
+  DOCUMENT_TYPE_OPTIONS,
+  type DocumentType,
+  type FaqCategory,
+} from "@/lib/types";
 
 export const maxDuration = 60;
+
+function parseDocumentType(value: FormDataEntryValue | null): DocumentType | null {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase();
+  const match = DOCUMENT_TYPE_OPTIONS.find((opt) => opt.value === normalized);
+  return match ? match.value : null;
+}
 
 function parseCategory(value: FormDataEntryValue | null): FaqCategory {
   if (typeof value === "string") {
@@ -69,7 +85,7 @@ export async function POST(request: Request) {
     );
   }
 
-  // 2. Ensure Gemini and MongoDB are configured before processing the file
+  // 2. Ensure Gemini and Pinecone are configured before processing the file
   if (!getGeminiClient()) {
     return NextResponse.json(
       {
@@ -80,13 +96,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const mongoStatus = getMongoConfigStatus();
-  if (mongoStatus !== "valid") {
-    const { status, message } = describeMongoError(
+  const pineconeStatus = getPineconeConfigStatus();
+  if (pineconeStatus !== "valid") {
+    const { status, message } = describePineconeError(
       new Error(
-        mongoStatus === "missing"
-          ? "MONGODB_URI_MISSING"
-          : "MONGODB_URI_INVALID_SCHEME"
+        pineconeStatus === "missing_key"
+          ? "PINECONE_API_KEY_MISSING"
+          : "PINECONE_INDEX_MISSING"
       )
     );
     return NextResponse.json({ error: message }, { status });
@@ -143,6 +159,15 @@ export async function POST(request: Request) {
   }
 
   const category = parseCategory(formData.get("category"));
+  const documentType = parseDocumentType(formData.get("documentType"));
+  if (!documentType) {
+    return NextResponse.json(
+      {
+        error: "Choose a document type: Handbook, Syllabus, or Events.",
+      },
+      { status: 400 }
+    );
+  }
   const bytes = new Uint8Array(await fileEntry.arrayBuffer());
 
   if (!isPdfMagicHeader(bytes)) {
@@ -189,7 +214,7 @@ export async function POST(request: Request) {
     }
     chunks.forEach((chunkText, chunkIndex) => {
       pendingChunks.push({
-        chunkKey: `pdf:${safeFilename}:p${pageNumber}:c${chunkIndex}`,
+        chunkKey: buildPdfVectorId(safeFilename, pageNumber, chunkIndex),
         page: pageNumber,
         text: chunkText,
       });
@@ -215,10 +240,27 @@ export async function POST(request: Request) {
     );
   }
 
-  // 6. Generate embeddings for ALL new chunks before replacing old chunks
+  // 5b. Fail fast before embedding if the Pinecone index cannot accept raw Gemini dense vectors
+  try {
+    const info = await getPineconeIndexInfo();
+    if (info.mode === "documents" && !info.vectorField) {
+      const err = describePineconeError(
+        new Error(
+          `PINECONE_DENSE_FIELD_MISSING:${info.schemaSummary || info.schemaFieldNames.join(",")}`
+        )
+      );
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+  } catch (error) {
+    console.error("[/api/admin/upload] Pinecone schema check failed:", error);
+    const { status, message } = describePineconeError(error);
+    return NextResponse.json({ error: message }, { status });
+  }
+
+  // 6. Generate embeddings for ALL new chunks before replacing old vectors
   //    (so a rate limit or failure never wipes out a previously uploaded copy)
-  const docsToInsert: StoredChunkDoc[] = [];
-  const uploadedAt = new Date();
+  const recordsToUpsert: PineconeVectorRecord[] = [];
+  const uploadedAt = new Date().toISOString();
 
   try {
     const embeddings = await generateEmbeddingsBatch(
@@ -228,15 +270,18 @@ export async function POST(request: Request) {
     );
 
     pendingChunks.forEach((chunk, idx) => {
-      docsToInsert.push({
-        chunkKey: chunk.chunkKey,
-        text: chunk.text,
-        source: safeFilename,
-        page: chunk.page,
-        category,
-        embedding: embeddings[idx],
-        isSample: false,
-        addedAt: uploadedAt,
+      recordsToUpsert.push({
+        id: chunk.chunkKey,
+        values: embeddings[idx],
+        metadata: {
+          text: chunk.text,
+          source: safeFilename,
+          page: chunk.page,
+          type: documentType,
+          isSample: false,
+          category,
+          addedAt: uploadedAt,
+        },
       });
     });
   } catch (error) {
@@ -275,51 +320,38 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         error:
-          "Failed to create embeddings for this PDF. Any previous copy in MongoDB was kept.",
+          "Failed to create embeddings for this PDF. Any previous copy in Pinecone was kept.",
       },
       { status: 502 }
     );
   }
 
-  // 7. Upsert new chunks safely first, then delete only obsolete chunks for this filename
+  // 7. Upsert new vectors safely first, then delete only obsolete vectors for this filename
   //    so re-uploading never creates a gap where the document temporarily disappears.
   try {
-    const collection = await getChunksCollection();
-    const newKeys = docsToInsert.map((doc) => doc.chunkKey);
+    const prefix = buildPdfVectorPrefix(safeFilename);
+    const existingIds = await listAllVectorIds(prefix);
+    const newIdSet = new Set(recordsToUpsert.map((rec) => rec.id));
 
-    const existingCount = await collection.countDocuments({
-      source: { $eq: safeFilename },
-    });
+    await upsertVectorsBatched(recordsToUpsert);
 
-    await collection.bulkWrite(
-      docsToInsert.map((doc) => ({
-        updateOne: {
-          filter: { chunkKey: doc.chunkKey },
-          update: { $set: doc },
-          upsert: true,
-        },
-      })),
-      { ordered: false }
-    );
-
-    await collection.deleteMany({
-      source: { $eq: safeFilename },
-      chunkKey: { $nin: newKeys },
-    });
+    const staleIds = existingIds.filter((id) => !newIdSet.has(id));
+    await deleteVectorsBatched(staleIds);
 
     return NextResponse.json({
       ok: true,
       filename: safeFilename,
       category,
+      documentType,
       totalPages,
       pagesWithText,
-      chunksSaved: docsToInsert.length,
-      replacedChunks: existingCount,
+      chunksSaved: recordsToUpsert.length,
+      replacedChunks: existingIds.length,
       dimensions: EMBEDDING_DIMENSIONS,
     });
   } catch (error) {
-    console.error("[/api/admin/upload] MongoDB save failed:", error);
-    const { status, message } = describeMongoError(error);
+    console.error("[/api/admin/upload] Pinecone save failed:", error);
+    const { status, message } = describePineconeError(error);
     return NextResponse.json({ error: message }, { status });
   }
 }

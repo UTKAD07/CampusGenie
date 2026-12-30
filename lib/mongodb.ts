@@ -1,5 +1,5 @@
 import { MongoClient, type Collection, type Db } from "mongodb";
-import type { FaqCategory, SourceCitation } from "./types";
+import type { AppLanguage, SourceCitation } from "./types";
 
 export interface StoredMessageDoc {
   sessionId: string;
@@ -11,15 +11,28 @@ export interface StoredMessageDoc {
   isSample?: boolean;
 }
 
-export interface StoredChunkDoc {
-  chunkKey: string;
-  text: string;
-  source: string;
-  page: number | null;
-  category: FaqCategory;
-  embedding: number[];
+export interface StoredEventDoc {
+  title: string;
+  date: string; // YYYY-MM-DD (Asia/Kolkata calendar date)
+  time: string;
+  venue: string;
+  description: string;
   isSample: boolean;
-  addedAt: Date;
+  createdAt: Date;
+}
+
+export type UnansweredQuestionStatus = "open" | "resolved";
+
+export interface StoredUnansweredQuestionDoc {
+  question: string;
+  normalizedText: string;
+  canonicalKey: string;
+  language: AppLanguage;
+  date: string; // YYYY-MM-DD (Asia/Kolkata calendar date of latest ask)
+  timesAsked: number;
+  status: UnansweredQuestionStatus;
+  createdAt: Date;
+  lastAskedAt: Date;
 }
 
 const DEFAULT_DB_NAME = "campusgenie";
@@ -28,7 +41,8 @@ declare global {
   var __campusGenieMongoPromise: Promise<MongoClient> | undefined;
   var __campusGenieMongoUri: string | undefined;
   var __campusGenieIndexReady: boolean | undefined;
-  var __campusGenieChunksIndexReady: boolean | undefined;
+  var __campusGenieEventsIndexReady: boolean | undefined;
+  var __campusGenieUnansweredIndexReady: boolean | undefined;
 }
 
 function getMongoUri(): string | null {
@@ -101,6 +115,8 @@ async function getClient(): Promise<MongoClient> {
     });
     globalThis.__campusGenieMongoUri = uri;
     globalThis.__campusGenieIndexReady = false;
+    globalThis.__campusGenieEventsIndexReady = false;
+    globalThis.__campusGenieUnansweredIndexReady = false;
     globalThis.__campusGenieMongoPromise = client.connect().catch((err) => {
       globalThis.__campusGenieMongoPromise = undefined;
       throw err;
@@ -141,17 +157,38 @@ export async function getMessagesCollection(): Promise<
   return collection;
 }
 
-export async function getChunksCollection(): Promise<Collection<StoredChunkDoc>> {
+export async function getEventsCollection(): Promise<Collection<StoredEventDoc>> {
   const db = await getDatabase();
-  const collection = db.collection<StoredChunkDoc>("chunks");
+  const collection = db.collection<StoredEventDoc>("events");
 
-  if (!globalThis.__campusGenieChunksIndexReady) {
-    globalThis.__campusGenieChunksIndexReady = true;
+  if (!globalThis.__campusGenieEventsIndexReady) {
+    globalThis.__campusGenieEventsIndexReady = true;
     try {
-      await collection.createIndex({ chunkKey: 1 }, { unique: true });
-      await collection.createIndex({ source: 1 });
+      await collection.createIndex({ date: 1, time: 1 });
     } catch {
-      // Non-fatal: upsert by chunkKey still prevents duplicates
+      // Non-fatal: queries still work if the user lacks index permissions
+    }
+  }
+
+  return collection;
+}
+
+export async function getUnansweredQuestionsCollection(): Promise<
+  Collection<StoredUnansweredQuestionDoc>
+> {
+  const db = await getDatabase();
+  const collection = db.collection<StoredUnansweredQuestionDoc>(
+    "unanswered_questions"
+  );
+
+  if (!globalThis.__campusGenieUnansweredIndexReady) {
+    globalThis.__campusGenieUnansweredIndexReady = true;
+    try {
+      await collection.createIndex({ timesAsked: -1, lastAskedAt: -1 });
+      await collection.createIndex({ normalizedText: 1 });
+      await collection.createIndex({ canonicalKey: 1 });
+    } catch {
+      // Non-fatal: reads and writes still work if the user lacks index permissions
     }
   }
 

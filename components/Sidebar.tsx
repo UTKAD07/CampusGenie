@@ -3,26 +3,18 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { COLLEGE_SHORT_NAME } from "@/lib/sample-data";
+import { useAuth } from "./AuthProvider";
+import { useLanguage } from "./LanguageProvider";
+import { LanguageSelector } from "./LanguageSelector";
 
 interface SidebarProps {
-  activePath: "/" | "/faq" | "/admin";
+  activePath: "/" | "/faq" | "/planner" | "/admin";
   isOpen: boolean;
   onClose: () => void;
   onNewChat?: () => void;
 }
 
-const NAV_ITEMS: Array<{
-  href: "/" | "/faq" | "/admin";
-  label: string;
-  description: string;
-  icon: "chat" | "faq" | "admin";
-}> = [
-  { href: "/", label: "Chat", description: "Ask campus questions", icon: "chat" },
-  { href: "/faq", label: "FAQ", description: "Browse by category", icon: "faq" },
-  { href: "/admin", label: "Admin", description: "Manage PDFs (preview)", icon: "admin" },
-];
-
-function NavIcon({ kind }: { kind: "chat" | "faq" | "admin" }) {
+function NavIcon({ kind }: { kind: "chat" | "faq" | "planner" }) {
   if (kind === "chat") {
     return (
       <svg
@@ -67,10 +59,10 @@ function NavIcon({ kind }: { kind: "chat" | "faq" | "admin" }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="12" y1="18" x2="12" y2="12" />
-      <polyline points="9 15 12 12 15 15" />
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
     </svg>
   );
 }
@@ -94,6 +86,25 @@ export function BrandMark() {
 }
 
 export function Sidebar({ activePath, isOpen, onClose, onNewChat }: SidebarProps) {
+  const { status, userEmail, isLoggingOut, openModal, logout } = useAuth();
+  const { t } = useLanguage();
+
+  const navItems: Array<{
+    href: "/" | "/faq" | "/planner";
+    label: string;
+    description: string;
+    icon: "chat" | "faq" | "planner";
+  }> = [
+    { href: "/", label: t.nav.chat, description: t.nav.chatDesc, icon: "chat" },
+    {
+      href: "/planner",
+      label: t.nav.planner,
+      description: t.nav.plannerDesc,
+      icon: "planner",
+    },
+    { href: "/faq", label: t.nav.faq, description: t.nav.faqDesc, icon: "faq" },
+  ];
+
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) onClose();
@@ -123,6 +134,7 @@ export function Sidebar({ activePath, isOpen, onClose, onNewChat }: SidebarProps
         <div className="flex items-center justify-between px-5 pt-6 pb-5 border-b border-white/10">
           <Link
             href="/"
+            prefetch={false}
             onClick={onClose}
             className="flex items-center gap-2.5 text-white whitespace-nowrap shrink-0"
           >
@@ -140,7 +152,7 @@ export function Sidebar({ activePath, isOpen, onClose, onNewChat }: SidebarProps
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close menu"
+            aria-label={t.nav.closeMenu}
             className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/14 bg-white/[0.04] text-white/80 hover:text-white hover:border-white/30 lg:hidden"
           >
             <svg
@@ -183,11 +195,12 @@ export function Sidebar({ activePath, isOpen, onClose, onNewChat }: SidebarProps
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-              New chat
+              {t.nav.newChat}
             </button>
           ) : (
             <Link
               href="/"
+              prefetch={false}
               onClick={onClose}
               className="btn-solid w-full h-10 px-4 text-[13.5px] whitespace-nowrap"
             >
@@ -204,7 +217,7 @@ export function Sidebar({ activePath, isOpen, onClose, onNewChat }: SidebarProps
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-              New chat
+              {t.nav.newChat}
             </Link>
           )}
         </div>
@@ -212,14 +225,15 @@ export function Sidebar({ activePath, isOpen, onClose, onNewChat }: SidebarProps
         {/* Primary nav */}
         <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto cg-scroll">
           <div className="px-2 pb-2 text-[11px] font-medium tracking-[0.06em] uppercase text-[#7f7f87]">
-            Workspace
+            {t.nav.workspace}
           </div>
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const isActive = activePath === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 onClick={onClose}
                 aria-current={isActive ? "page" : undefined}
                 className={`group flex items-center gap-3 rounded-[8px] px-3 py-2.5 min-h-[44px] transition-all duration-200 ${
@@ -246,15 +260,71 @@ export function Sidebar({ activePath, isOpen, onClose, onNewChat }: SidebarProps
           })}
         </nav>
 
-        {/* Quiet sample notice footer */}
-        <div className="px-5 py-4 border-t border-white/10 space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="sample-tag">Stage 5</span>
-            <span className="text-[12px] text-[#d8d8d8] font-medium">CampusGenie</span>
+        {/* Language selector */}
+        {activePath !== "/admin" && (
+          <div className="px-4 py-3 border-t border-white/10">
+            <LanguageSelector variant="sidebar" />
           </div>
-          <p className="text-[11.5px] leading-relaxed text-[#8d8d95]">
-            Vector search over FAQs and uploaded PDFs with page citations.
-          </p>
+        )}
+
+        {/* Account / session footer */}
+        <div className="px-4 py-4 border-t border-white/10 space-y-2.5">
+          {status === "authenticated" && userEmail ? (
+            <>
+              <div className="px-1">
+                <div className="text-[10.5px] uppercase tracking-[0.06em] text-[#7f7f87]">
+                  {t.nav.signedIn}
+                </div>
+                <div
+                  className="mt-0.5 text-[12.5px] font-medium text-[#e4e4ea] truncate"
+                  title={userEmail}
+                >
+                  {userEmail}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  void logout();
+                  onClose();
+                }}
+                disabled={isLoggingOut}
+                className="btn-ghost w-full h-10 px-3 text-[13px] whitespace-nowrap"
+              >
+                {isLoggingOut ? t.nav.loggingOut : t.nav.logOut}
+              </button>
+            </>
+          ) : activePath !== "/admin" ? (
+            <>
+              <p className="px-1 text-[11.5px] leading-relaxed text-[#8d8d95]">
+                {status === "loading" ? t.nav.checkingSession : t.nav.signInPrompt}
+              </p>
+              {status === "unauthenticated" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openModal();
+                  }}
+                  className="btn-solid w-full h-10 px-3 text-[13px] whitespace-nowrap"
+                >
+                  {t.nav.signIn}
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="px-1 space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="sample-tag">{t.nav.stageBadge}</span>
+                <span className="text-[12px] text-[#d8d8d8] font-medium">
+                  CampusGenie
+                </span>
+              </div>
+              <p className="text-[11.5px] leading-relaxed text-[#8d8d95]">
+                {t.nav.stageNote}
+              </p>
+            </div>
+          )}
         </div>
       </aside>
     </>
