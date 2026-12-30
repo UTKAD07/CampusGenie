@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Instrument_Serif } from "next/font/google";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ConversationsProvider } from "@/components/ConversationsProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { SignInModal } from "@/components/SignInModal";
 import "./globals.css";
@@ -37,8 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="grain" aria-hidden="true" />
         <LanguageProvider>
           <AuthProvider>
-            <div className="relative z-10 min-h-dvh">{children}</div>
-            <SignInModal />
+            <ConversationsProvider>
+              <div className="relative z-10 min-h-dvh">{children}</div>
+              <SignInModal />
+            </ConversationsProvider>
           </AuthProvider>
         </LanguageProvider>
       </body>

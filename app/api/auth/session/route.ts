@@ -1,27 +1,38 @@
 import { NextResponse } from "next/server";
-import { getAuthSessionFromRequest } from "@/lib/auth";
+import {
+  attachBrowserCookieHeader,
+  getAuthSessionFromRequest,
+  resolveOrCreateBrowserId,
+} from "@/lib/auth";
 
 export async function GET(request: Request) {
   const session = getAuthSessionFromRequest(request);
+  const { setCookieHeader } = resolveOrCreateBrowserId(request);
 
   if (!session) {
-    return NextResponse.json(
-      { authenticated: false },
+    return attachBrowserCookieHeader(
+      NextResponse.json(
+        { authenticated: false },
+        {
+          status: 200,
+          headers: { "Cache-Control": "no-store" },
+        }
+      ),
+      setCookieHeader
+    );
+  }
+
+  return attachBrowserCookieHeader(
+    NextResponse.json(
+      {
+        authenticated: true,
+        email: session.email,
+      },
       {
         status: 200,
         headers: { "Cache-Control": "no-store" },
       }
-    );
-  }
-
-  return NextResponse.json(
-    {
-      authenticated: true,
-      email: session.email,
-    },
-    {
-      status: 200,
-      headers: { "Cache-Control": "no-store" },
-    }
+    ),
+    setCookieHeader
   );
 }

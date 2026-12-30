@@ -21,20 +21,21 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   "Academics",
   "Facilities",
   "Events",
+  "Contact",
 ];
 
 export const SAMPLE_SUGGESTIONS: Record<Persona, string[]> = {
   student: [
-    "What documents are needed for BCA admission?",
-    "When does the computer lab stay open?",
-    "How is internal assessment calculated?",
-    "What is the exact hostel curfew and mess fee?",
+    "Who is eligible for BCA admission?",
+    "Which documents are needed for admission?",
+    "What is the BCA fee?",
+    "How can I contact the college?",
   ],
   faculty: [
-    "Where can students view semester exam timetables?",
-    "Can students use the lab for project practice?",
-    "What core areas does the BCA program focus on?",
-    "Where can I find faculty leave approval records?",
+    "Which programme does the college offer?",
+    "Which university is the college affiliated with?",
+    "How many seats are there?",
+    "Where is the college?",
   ],
 };
 

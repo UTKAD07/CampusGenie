@@ -1,14 +1,25 @@
 import { MongoClient, type Collection, type Db } from "mongodb";
-import type { AppLanguage, SourceCitation } from "./types";
+import type { AppLanguage, CampusEventRecord, SourceCitation } from "./types";
 
 export interface StoredMessageDoc {
   sessionId: string;
+  browserId?: string;
   role: "user" | "assistant";
   text: string;
   sources: SourceCitation[];
   timestamp: Date;
-  variant?: "normal" | "unknown";
+  variant?: "normal" | "unknown" | "greeting";
   isSample?: boolean;
+  events?: CampusEventRecord[];
+}
+
+export interface StoredConversationDoc {
+  sessionId: string;
+  browserId: string;
+  title: string;
+  createdAt: Date;
+  updatedAt: Date;
+  messageCount: number;
 }
 
 export interface StoredEventDoc {
@@ -41,6 +52,7 @@ declare global {
   var __campusGenieMongoPromise: Promise<MongoClient> | undefined;
   var __campusGenieMongoUri: string | undefined;
   var __campusGenieIndexReady: boolean | undefined;
+  var __campusGenieConversationsIndexReady: boolean | undefined;
   var __campusGenieEventsIndexReady: boolean | undefined;
   var __campusGenieUnansweredIndexReady: boolean | undefined;
 }
@@ -115,6 +127,7 @@ async function getClient(): Promise<MongoClient> {
     });
     globalThis.__campusGenieMongoUri = uri;
     globalThis.__campusGenieIndexReady = false;
+    globalThis.__campusGenieConversationsIndexReady = false;
     globalThis.__campusGenieEventsIndexReady = false;
     globalThis.__campusGenieUnansweredIndexReady = false;
     globalThis.__campusGenieMongoPromise = client.connect().catch((err) => {
@@ -149,6 +162,26 @@ export async function getMessagesCollection(): Promise<
     globalThis.__campusGenieIndexReady = true;
     try {
       await collection.createIndex({ sessionId: 1, timestamp: 1 });
+      await collection.createIndex({ browserId: 1, sessionId: 1 });
+    } catch {
+      // Non-fatal: reads and writes still work if the user lacks index permissions
+    }
+  }
+
+  return collection;
+}
+
+export async function getConversationsCollection(): Promise<
+  Collection<StoredConversationDoc>
+> {
+  const db = await getDatabase();
+  const collection = db.collection<StoredConversationDoc>("conversations");
+
+  if (!globalThis.__campusGenieConversationsIndexReady) {
+    globalThis.__campusGenieConversationsIndexReady = true;
+    try {
+      await collection.createIndex({ browserId: 1, updatedAt: -1 });
+      await collection.createIndex({ sessionId: 1 }, { unique: true });
     } catch {
       // Non-fatal: reads and writes still work if the user lacks index permissions
     }

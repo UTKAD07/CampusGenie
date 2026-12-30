@@ -11,25 +11,33 @@ import {
 } from "@/lib/sample-data";
 import {
   SESSION_HEADER_NAME,
-  SESSION_STORAGE_KEY,
-  normalizeSessionId,
 } from "@/lib/session";
-import type { ChatMessageItem, Persona, SourceCitation } from "@/lib/types";
+import type {
+  CampusEventRecord,
+  ChatMessageItem,
+  Persona,
+  SourceCitation,
+} from "@/lib/types";
 import { AppShell } from "./AppShell";
 import { AuthGateCard } from "./AuthGateCard";
 import { useAuth } from "./AuthProvider";
 import { ChatInput } from "./ChatInput";
 import { ChatMessage } from "./ChatMessage";
+import { useConversations } from "./ConversationsProvider";
 import { useLanguage } from "./LanguageProvider";
 import { LanguageSelector } from "./LanguageSelector";
 import { PersonaSelector } from "./PersonaSelector";
+import { TodayAtAGlance } from "./TodayAtAGlance";
 
 const CHAT_TIMEOUT_MS = 60_000;
 
 interface StreamDonePayload {
   answer?: string;
   isUnknown?: boolean;
+  variant?: "normal" | "unknown" | "greeting";
   sources?: SourceCitation[];
+  suggestions?: string[];
+  events?: CampusEventRecord[];
   isSample?: boolean;
   saved?: boolean;
   saveError?: string;
@@ -41,59 +49,41 @@ interface StoredMessageResponse {
   text: string;
   sources: SourceCitation[];
   timestamp: string;
-  variant?: "normal" | "unknown";
+  variant?: "normal" | "unknown" | "greeting";
   isSample?: boolean;
+  events?: CampusEventRecord[];
 }
 
 interface MessagesApiResponse {
   messages?: StoredMessageResponse[];
   configured?: boolean;
   error?: string;
+  code?: string;
 }
 
 interface ChatApiError {
   error?: string;
-}
-
-function getOrCreateBrowserSessionId(): string {
-  try {
-    const existing = normalizeSessionId(
-      window.localStorage.getItem(SESSION_STORAGE_KEY)
-    );
-    if (existing) return existing;
-  } catch {
-    // Fallback to fresh in-memory UUID if storage is restricted
-  }
-
-  const fresh = crypto.randomUUID().toLowerCase();
-  try {
-    window.localStorage.setItem(SESSION_STORAGE_KEY, fresh);
-  } catch {
-    // Ignore storage write errors in private contexts
-  }
-  return fresh;
-}
-
-function rotateBrowserSessionId(): string {
-  const fresh = crypto.randomUUID().toLowerCase();
-  try {
-    window.localStorage.setItem(SESSION_STORAGE_KEY, fresh);
-  } catch {
-    // Ignore storage write errors in private contexts
-  }
-  return fresh;
+  code?: string;
 }
 
 function mapStoredMessages(rows: StoredMessageResponse[]): ChatMessageItem[] {
-  return rows.map((m) => ({
-    id: m.id,
-    role: m.role,
-    text: m.text,
-    sources: m.variant === "unknown" ? undefined : m.sources,
-    timestamp: formatTimeLabel(new Date(m.timestamp)),
-    variant: m.variant ?? "normal",
-    isSample: Boolean(m.isSample),
-  }));
+  return rows.map((m) => {
+    const variant = m.variant ?? "normal";
+    return {
+      id: m.id,
+      role: m.role,
+      text: m.text,
+      sources:
+        variant === "unknown" || variant === "greeting" ? undefined : m.sources,
+      timestamp: formatTimeLabel(new Date(m.timestamp)),
+      variant,
+      isSample: variant === "greeting" ? false : Boolean(m.isSample),
+      events:
+        variant === "normal" && Array.isArray(m.events) && m.events.length > 0
+          ? m.events
+          : undefined,
+    };
+  });
 }
 
 function parseSseBlock(block: string): { event: string; data: string } | null {
@@ -153,7 +143,9 @@ export function ChatWindow() {
           <p className="text-[13.5px] text-[#9a9a9a]">{t.nav.checkingSession}</p>
         </div>
       ) : status === "unauthenticated" ? (
-        <AuthGateCard area="chat" />
+        <div className="flex flex-1 flex-col min-h-0 overflow-y-auto cg-scroll">
+          <AuthGateCard area="chat" />
+        </div>
       ) : (
         <AuthenticatedChatWorkspace
           onRegisterReset={(fn) => {
@@ -171,6 +163,14 @@ function AuthenticatedChatWorkspace({
   onRegisterReset: (fn: (() => void) | null) => void;
 }) {
   const { markUnauthenticated } = useAuth();
+  const {
+    activeSessionId,
+    isListReady,
+    newChatCounter,
+    refreshConversations,
+    startNewChat,
+    recoverFromForbiddenSession,
+  } = useConversations();
   const { language, t } = useLanguage();
   const languageRef = useRef(language);
   const tRef = useRef(t);
@@ -187,7 +187,9 @@ function AuthenticatedChatWorkspace({
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
 
-  const sessionIdRef = useRef<string | null>(null);
+  const sessionIdRef = useRef<string | null>(activeSessionId);
+  const freshSessionIdRef = useRef<string | null>(null);
+  const preserveMessagesForIdRef = useRef<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const historyAbortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -199,34 +201,46 @@ function AuthenticatedChatWorkspace({
   };
 
   const loadHistory = useCallback(
-    async (activeSessionId: string) => {
-      historyAbortRef.current?.abort();
-      const controller = new AbortController();
-      historyAbortRef.current = controller;
+    async (targetSessionId: string, controller?: AbortController) => {
+      const ownController = controller ?? new AbortController();
+      if (!controller) {
+        historyAbortRef.current?.abort();
+        historyAbortRef.current = ownController;
+      }
 
       try {
         const response = await fetch("/api/messages", {
           method: "GET",
           credentials: "same-origin",
           headers: {
-            [SESSION_HEADER_NAME]: activeSessionId,
+            [SESSION_HEADER_NAME]: targetSessionId,
             "X-Requested-With": "XMLHttpRequest",
             "x-language": languageRef.current,
           },
           cache: "no-store",
-          signal: controller.signal,
+          signal: ownController.signal,
         });
 
         const data = (await response.json().catch(() => ({}))) as MessagesApiResponse;
-        if (controller.signal.aborted) return;
+        if (ownController.signal.aborted) return;
 
         if (response.status === 401) {
           markUnauthenticated(tRef.current.authModal.sessionExpired);
           return;
         }
 
+        if (response.status === 403 && data.code === "CONVERSATION_FORBIDDEN") {
+          const freshId = recoverFromForbiddenSession(targetSessionId);
+          freshSessionIdRef.current = freshId;
+          sessionIdRef.current = freshId;
+          setHistoryNotice(null);
+          setMessages([]);
+          return;
+        }
+
         if (!response.ok) {
           setHistoryNotice(data.error || tRef.current.chat.historyLoadError);
+          setMessages([]);
           return;
         }
 
@@ -238,29 +252,70 @@ function AuthenticatedChatWorkspace({
         if (error instanceof DOMException && error.name === "AbortError") {
           return;
         }
-        if (!controller.signal.aborted) {
+        if (!ownController.signal.aborted) {
           setHistoryNotice(tRef.current.chat.historyLoadFallback);
         }
       } finally {
-        if (historyAbortRef.current === controller) {
+        if (historyAbortRef.current === ownController) {
           historyAbortRef.current = null;
           setIsLoadingHistory(false);
         }
       }
     },
-    [markUnauthenticated]
+    [markUnauthenticated, recoverFromForbiddenSession]
   );
 
   useEffect(() => {
-    const id = sessionIdRef.current ?? getOrCreateBrowserSessionId();
-    sessionIdRef.current = id;
-    void loadHistory(id);
+    sessionIdRef.current = activeSessionId;
+    if (!activeSessionId || !isListReady) return;
 
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+
+    const controller = new AbortController();
+    historyAbortRef.current?.abort();
+    historyAbortRef.current = controller;
+
+    if (preserveMessagesForIdRef.current === activeSessionId) {
+      preserveMessagesForIdRef.current = null;
+      return () => controller.abort();
+    }
+
+    if (freshSessionIdRef.current === activeSessionId) {
+      void Promise.resolve().then(() => {
+        if (controller.signal.aborted) return;
+        setMessages([]);
+        setIsWaiting(false);
+        setIsStreamingText(false);
+        setIsLoadingHistory(false);
+        setHistoryNotice(null);
+      });
+      return () => controller.abort();
+    }
+
+    void Promise.resolve().then(() => {
+      if (controller.signal.aborted) return;
+      setMessages([]);
+      setIsWaiting(false);
+      setIsStreamingText(false);
+      setHistoryNotice(null);
+      setIsLoadingHistory(true);
+      return loadHistory(activeSessionId, controller);
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [activeSessionId, isListReady, newChatCounter, loadHistory]);
+
+  useEffect(() => {
     return () => {
       abortRef.current?.abort();
       historyAbortRef.current?.abort();
     };
-  }, [loadHistory]);
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -276,23 +331,32 @@ function AuthenticatedChatWorkspace({
   const resetChat = useCallback(() => {
     cancelPendingRequest();
     historyAbortRef.current?.abort();
-    sessionIdRef.current = rotateBrowserSessionId();
+    const freshId = startNewChat();
+    freshSessionIdRef.current = freshId;
+    sessionIdRef.current = freshId;
     setMessages([]);
     setInput("");
     setIsWaiting(false);
     setIsStreamingText(false);
     setIsLoadingHistory(false);
     setHistoryNotice(null);
-  }, [cancelPendingRequest]);
+  }, [cancelPendingRequest, startNewChat]);
 
   useEffect(() => {
     onRegisterReset(resetChat);
     return () => onRegisterReset(null);
   }, [onRegisterReset, resetChat]);
 
-  const callChatApi = async (question: string) => {
-    const activeSessionId = sessionIdRef.current ?? getOrCreateBrowserSessionId();
-    sessionIdRef.current = activeSessionId;
+  const callChatApi = async (
+    question: string,
+    allowForbiddenRetry = true
+  ): Promise<void> => {
+    const targetSessionId =
+      sessionIdRef.current ?? activeSessionId ?? startNewChat();
+    sessionIdRef.current = targetSessionId;
+    if (freshSessionIdRef.current === targetSessionId) {
+      freshSessionIdRef.current = null;
+    }
 
     cancelPendingRequest();
     const controller = new AbortController();
@@ -364,7 +428,7 @@ function AuthenticatedChatWorkspace({
         credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          [SESSION_HEADER_NAME]: activeSessionId,
+          [SESSION_HEADER_NAME]: targetSessionId,
           "X-Requested-With": "XMLHttpRequest",
           "x-language": requestLanguage,
         },
@@ -385,6 +449,19 @@ function AuthenticatedChatWorkspace({
 
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as ChatApiError;
+        if (response.status === 403 && data.code === "CONVERSATION_FORBIDDEN") {
+          const freshId = recoverFromForbiddenSession(targetSessionId);
+          preserveMessagesForIdRef.current = freshId;
+          sessionIdRef.current = freshId;
+          setHistoryNotice(null);
+          if (allowForbiddenRetry) {
+            window.clearTimeout(timeoutId);
+            if (abortRef.current === controller) {
+              abortRef.current = null;
+            }
+            return callChatApi(question, false);
+          }
+        }
         const errorText =
           data.error ||
           (response.status === 429
@@ -438,7 +515,8 @@ function AuthenticatedChatWorkspace({
             setHistoryNotice(null);
           }
 
-          const isUnknown = Boolean(payload.isUnknown);
+          const isGreeting = payload.variant === "greeting";
+          const isUnknown = !isGreeting && Boolean(payload.isUnknown);
           const localizedUnknown = UNKNOWN_ANSWERS[requestLanguage];
           const finalText =
             (typeof payload.answer === "string" && payload.answer.trim()) ||
@@ -450,10 +528,21 @@ function AuthenticatedChatWorkspace({
             role: "assistant",
             text: isUnknown ? localizedUnknown : finalText,
             timestamp: formatTimeLabel(),
-            variant: isUnknown ? "unknown" : "normal",
-            sources: isUnknown ? undefined : payload.sources,
-            isSample: Boolean(payload.isSample),
+            variant: isGreeting ? "greeting" : isUnknown ? "unknown" : "normal",
+            sources: isGreeting || isUnknown ? undefined : payload.sources,
+            isSample: isGreeting ? false : Boolean(payload.isSample),
             isStreaming: false,
+            suggestions:
+              isGreeting && Array.isArray(payload.suggestions)
+                ? payload.suggestions
+                : undefined,
+            events:
+              !isGreeting &&
+              !isUnknown &&
+              Array.isArray(payload.events) &&
+              payload.events.length > 0
+                ? payload.events
+                : undefined,
           };
 
           setMessages((prev) => {
@@ -462,6 +551,10 @@ function AuthenticatedChatWorkspace({
             }
             return [...prev, finalMessage];
           });
+
+          if (payload.saved === true) {
+            void refreshConversations();
+          }
         }
       };
 
@@ -545,9 +638,9 @@ function AuthenticatedChatWorkspace({
   const suggestions = LOCALIZED_SUGGESTIONS[language][persona];
 
   return (
-      <div className="flex flex-1 flex-col min-h-0 h-[calc(100dvh-3.5rem)] lg:h-dvh">
+      <div className="flex flex-1 flex-col min-h-0 overflow-hidden">
         {/* Top workspace bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 sm:px-6">
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <PersonaSelector value={persona} onChange={setPersona} />
             <span className="hidden xl:inline text-[12px] text-[#8d8d95] truncate">
@@ -562,7 +655,7 @@ function AuthenticatedChatWorkspace({
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-300/20 bg-amber-950/20 px-4 py-2.5 text-[12.5px] text-amber-100 sm:px-6"
+            className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-amber-300/20 bg-amber-950/20 px-4 py-2.5 text-[12.5px] text-amber-100 sm:px-6"
           >
             <p className="min-w-0 flex-1 leading-snug">{historyNotice}</p>
             <div className="flex items-center gap-2 shrink-0">
@@ -570,7 +663,7 @@ function AuthenticatedChatWorkspace({
                 type="button"
                 onClick={() => {
                   const activeId =
-                    sessionIdRef.current ?? getOrCreateBrowserSessionId();
+                    sessionIdRef.current ?? activeSessionId ?? startNewChat();
                   sessionIdRef.current = activeId;
                   setIsLoadingHistory(true);
                   void loadHistory(activeId);
@@ -591,7 +684,7 @@ function AuthenticatedChatWorkspace({
         )}
 
         {/* Scrollable chat canvas */}
-        <div className="flex-1 overflow-y-auto cg-scroll px-4 py-6 sm:px-6">
+        <div className="flex-1 min-h-0 overflow-y-auto cg-scroll px-4 py-6 sm:px-6">
           <div className="mx-auto flex w-full max-w-[820px] flex-col">
             {isLoadingHistory && messages.length === 0 ? (
               <div
@@ -632,6 +725,8 @@ function AuthenticatedChatWorkspace({
                     : t.chat.heroSubtitleFaculty}
                 </p>
 
+                <TodayAtAGlance />
+
                 <div className="mt-8 grid w-full grid-cols-1 gap-3 sm:grid-cols-2 text-left">
                   {suggestions.map((suggestion) => (
                     <button
@@ -661,7 +756,13 @@ function AuthenticatedChatWorkspace({
             ) : (
               <div className="space-y-5 pb-4">
                 {messages.map((msg) => (
-                  <ChatMessage key={msg.id} message={msg} onRetry={handleRetry} />
+                  <ChatMessage
+                    key={msg.id}
+                    message={msg}
+                    onRetry={handleRetry}
+                    onSelectSuggestion={sendQuestion}
+                    fallbackSuggestions={suggestions}
+                  />
                 ))}
 
                 {/* Waiting indicator before the first streamed token arrives */}
@@ -694,7 +795,7 @@ function AuthenticatedChatWorkspace({
         </div>
 
         {/* Sticky bottom composer */}
-        <div className="border-t border-white/10 bg-black/75 px-4 py-3.5 backdrop-blur-xl sm:px-6 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+        <div className="shrink-0 border-t border-white/10 bg-black/75 px-4 py-3.5 backdrop-blur-xl sm:px-6 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto w-full max-w-[820px]">
             <ChatInput
               value={input}

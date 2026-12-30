@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import {
+  attachBrowserCookieHeader,
   forbiddenOriginResponse,
   getAuthSessionFromRequest,
+  resolveOrCreateBrowserId,
   unauthorizedResponse,
   verifySameOriginRequest,
 } from "@/lib/auth";
+import { claimLegacySessionIfUnowned } from "@/lib/conversations";
 import { generateEmbedding } from "@/lib/embeddings";
 import {
   EVENTS_SOURCE_NAME,
@@ -16,13 +19,17 @@ import {
   type CampusEventItem,
 } from "@/lib/events";
 import { CHAT_MODEL, getGeminiClient } from "@/lib/gemini";
+import { buildGreetingReply, detectGreetingOrThanks } from "@/lib/greetings";
 import {
+  LOCALIZED_SUGGESTIONS,
   SERVER_MESSAGES,
+  UI_MESSAGES,
   UNKNOWN_ANSWERS,
   matchesUnknownAnswer,
   normalizeLanguage,
 } from "@/lib/i18n";
 import {
+  getConversationsCollection,
   getMessagesCollection,
   getMongoConfigStatus,
   type StoredMessageDoc,
@@ -33,7 +40,11 @@ import {
   buildFollowUpSearchQuery,
   buildSystemInstruction,
 } from "@/lib/sample-knowledge";
-import { SESSION_HEADER_NAME, normalizeSessionId } from "@/lib/session";
+import {
+  SESSION_HEADER_NAME,
+  buildConversationTitle,
+  normalizeSessionId,
+} from "@/lib/session";
 import type { AppLanguage, Persona, SourceCitation } from "@/lib/types";
 import { recordUnansweredQuestionIfGenuine } from "@/lib/unanswered";
 import {
@@ -158,13 +169,20 @@ function getVisitorSafeGeminiError(
 }
 
 async function loadRecentHistory(
-  sessionId: string
+  sessionId: string,
+  browserId: string
 ): Promise<Array<Pick<StoredMessageDoc, "role" | "text" | "variant">>> {
   try {
     const collection = await getMessagesCollection();
     const docs = await collection
       .find(
-        { sessionId: { $eq: sessionId } },
+        {
+          sessionId: { $eq: sessionId },
+          $or: [
+            { browserId: { $eq: browserId } },
+            { browserId: { $exists: false } },
+          ],
+        },
         { projection: { _id: 0, role: 1, text: 1, variant: 1, timestamp: 1 } }
       )
       .sort({ timestamp: -1 })
@@ -182,22 +200,30 @@ async function loadRecentHistory(
 
 async function saveTurn(
   sessionId: string,
+  browserId: string,
   question: string,
   answer: string,
   sources: SourceCitation[],
   isUnknown: boolean,
   isSample: boolean,
   userTimestamp: Date,
-  language: AppLanguage
+  language: AppLanguage,
+  options?: {
+    variant?: "normal" | "unknown" | "greeting";
+    events?: CampusEventItem[];
+  }
 ): Promise<{ saved: boolean; saveError?: string }> {
   try {
     const collection = await getMessagesCollection();
     const assistantTimestamp = new Date(
       Math.max(Date.now(), userTimestamp.getTime() + 1)
     );
+    const assistantVariant =
+      options?.variant ?? (isUnknown ? "unknown" : "normal");
     await collection.insertMany([
       {
         sessionId,
+        browserId,
         role: "user",
         text: question,
         sources: [],
@@ -207,14 +233,42 @@ async function saveTurn(
       },
       {
         sessionId,
+        browserId,
         role: "assistant",
         text: answer,
         sources,
         timestamp: assistantTimestamp,
-        variant: isUnknown ? "unknown" : "normal",
+        variant: assistantVariant,
         isSample,
+        ...(options?.events && options.events.length > 0
+          ? { events: options.events }
+          : {}),
       },
     ]);
+
+    const conversationsCol = await getConversationsCollection();
+    await conversationsCol.updateOne(
+      { sessionId: { $eq: sessionId }, browserId: { $eq: browserId } },
+      {
+        $setOnInsert: {
+          sessionId,
+          browserId,
+          title: buildConversationTitle(
+            question,
+            UI_MESSAGES[language].nav.untitledChat
+          ),
+          createdAt: userTimestamp,
+        },
+        $set: {
+          updatedAt: assistantTimestamp,
+        },
+        $inc: {
+          messageCount: 2,
+        },
+      },
+      { upsert: true }
+    );
+
     return { saved: true };
   } catch (dbError) {
     console.error("[/api/chat] Message save failed:", dbError);
@@ -231,7 +285,8 @@ function encodeSseEvent(event: string, data: unknown): Uint8Array {
 }
 
 function createSseResponse(
-  run: (send: (event: string, data: unknown) => void) => Promise<void>
+  run: (send: (event: string, data: unknown) => void) => Promise<void>,
+  setCookieHeader?: string
 ): Response {
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -260,14 +315,19 @@ function createSseResponse(
     },
   });
 
+  const headers: Record<string, string> = {
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  };
+  if (setCookieHeader) {
+    headers["Set-Cookie"] = setCookieHeader;
+  }
+
   return new Response(stream, {
     status: 200,
-    headers: {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
-      Connection: "keep-alive",
-      "X-Accel-Buffering": "no",
-    },
+    headers,
   });
 }
 
@@ -362,6 +422,77 @@ export async function POST(request: Request) {
   }
 
   const persona: Persona = body.persona === "faculty" ? "faculty" : "student";
+  const greetingKind = detectGreetingOrThanks(question);
+  const mongoConfigured = getMongoConfigStatus() === "valid";
+
+  // Handle greeting/thanks-only messages immediately before any vector search or Gemini call
+  if (greetingKind) {
+    const userTimestamp = new Date();
+    const replyText = buildGreetingReply(
+      greetingKind,
+      persona,
+      language,
+      userTimestamp
+    );
+    const suggestions = LOCALIZED_SUGGESTIONS[language][persona];
+    const { browserId, setCookieHeader } = resolveOrCreateBrowserId(request);
+
+    if (mongoConfigured) {
+      try {
+        const conversationsCol = await getConversationsCollection();
+        const existing = await conversationsCol.findOne(
+          { sessionId: { $eq: sessionId } },
+          { projection: { _id: 0, browserId: 1 } }
+        );
+        if (existing && existing.browserId !== browserId) {
+          return NextResponse.json(
+            { error: msg.conversationForbidden, code: "CONVERSATION_FORBIDDEN" },
+            { status: 403 }
+          );
+        }
+        if (!existing) {
+          await claimLegacySessionIfUnowned(
+            sessionId,
+            browserId,
+            UI_MESSAGES[language].nav.untitledChat
+          );
+        }
+      } catch (ownershipErr) {
+        console.error("[/api/chat] Greeting ownership check failed:", ownershipErr);
+        return attachBrowserCookieHeader(
+          NextResponse.json({ error: msg.chatHistoryReadFailed }, { status: 503 }),
+          setCookieHeader
+        );
+      }
+    }
+
+    return createSseResponse(async (send) => {
+      send("delta", { text: replyText });
+      const saveResult = mongoConfigured
+        ? await saveTurn(
+            sessionId,
+            browserId,
+            question,
+            replyText,
+            [],
+            false,
+            false,
+            userTimestamp,
+            language,
+            { variant: "greeting" }
+          )
+        : { saved: false };
+      send("done", {
+        answer: replyText,
+        isUnknown: false,
+        variant: "greeting",
+        sources: [],
+        isSample: false,
+        suggestions,
+        ...saveResult,
+      });
+    }, setCookieHeader);
+  }
 
   const ai = getGeminiClient();
   if (!ai) {
@@ -372,7 +503,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (getMongoConfigStatus() !== "valid") {
+  if (!mongoConfigured) {
     console.error("[/api/chat] Campus knowledge store is not configured.");
     return NextResponse.json(
       { error: msg.chatKbUnavailable },
@@ -380,11 +511,40 @@ export async function POST(request: Request) {
     );
   }
 
+  const { browserId, setCookieHeader } = resolveOrCreateBrowserId(request);
+
+  try {
+    const conversationsCol = await getConversationsCollection();
+    const existing = await conversationsCol.findOne(
+      { sessionId: { $eq: sessionId } },
+      { projection: { _id: 0, browserId: 1 } }
+    );
+    if (existing && existing.browserId !== browserId) {
+      return NextResponse.json(
+        { error: msg.conversationForbidden, code: "CONVERSATION_FORBIDDEN" },
+        { status: 403 }
+      );
+    }
+    if (!existing) {
+      await claimLegacySessionIfUnowned(
+        sessionId,
+        browserId,
+        UI_MESSAGES[language].nav.untitledChat
+      );
+    }
+  } catch (ownershipErr) {
+    console.error("[/api/chat] Ownership check failed:", ownershipErr);
+    return attachBrowserCookieHeader(
+      NextResponse.json({ error: msg.chatHistoryReadFailed }, { status: 503 }),
+      setCookieHeader
+    );
+  }
+
   const userTimestamp = new Date();
   const todayKolkata = getKolkataTodayDate(userTimestamp);
 
-  // Step 1: Load up to the last 10 messages from this visitor's private session
-  const recentHistory = await loadRecentHistory(sessionId);
+  // Step 1: Load up to the last 10 messages from this browser's private conversation
+  const recentHistory = await loadRecentHistory(sessionId, browserId);
   const previousUserQuestions = recentHistory
     .filter((m) => m.role === "user")
     .map((m) => m.text);
@@ -419,9 +579,12 @@ export async function POST(request: Request) {
       );
     }
     if (!eventIntent) {
-      return NextResponse.json(
-        { error: msg.chatSearchFailed },
-        { status: 503 }
+      return attachBrowserCookieHeader(
+        NextResponse.json(
+          { error: msg.chatSearchFailed },
+          { status: 503 }
+        ),
+        setCookieHeader
       );
     }
   }
@@ -429,9 +592,12 @@ export async function POST(request: Request) {
   // Step 3: Skip Gemini when no documents matched and this does not look like an events query
   if (retrievedChunks.length === 0 && !eventIntent) {
     if (totalChunksInCollection === 0) {
-      return NextResponse.json(
-        { error: msg.chatNoInfo },
-        { status: 503 }
+      return attachBrowserCookieHeader(
+        NextResponse.json(
+          { error: msg.chatNoInfo },
+          { status: 503 }
+        ),
+        setCookieHeader
       );
     }
 
@@ -439,6 +605,7 @@ export async function POST(request: Request) {
       send("delta", { text: unknownAnswer });
       const saveResult = await saveTurn(
         sessionId,
+        browserId,
         question,
         unknownAnswer,
         [],
@@ -461,7 +628,7 @@ export async function POST(request: Request) {
           now: userTimestamp,
         });
       }
-    });
+    }, setCookieHeader);
   }
 
   const systemInstruction = buildSystemInstruction(
@@ -539,6 +706,7 @@ export async function POST(request: Request) {
 
         const saveResult = await saveTurn(
           sessionId,
+          browserId,
           question,
           finalAnswer,
           finalSources,
@@ -707,15 +875,22 @@ export async function POST(request: Request) {
         const isSample =
           !isUnknown && sources.some((src) => Boolean(src.isSample));
 
+        const returnedEvents =
+          !isUnknown && calledEventsTool && collectedEvents.length > 0
+            ? collectedEvents
+            : undefined;
+
         const saveResult = await saveTurn(
           sessionId,
+          browserId,
           question,
           finalAnswer,
           sources,
           isUnknown,
           isSample,
           userTimestamp,
-          language
+          language,
+          returnedEvents ? { events: returnedEvents } : undefined
         );
 
         send("done", {
@@ -723,6 +898,7 @@ export async function POST(request: Request) {
           isUnknown,
           sources,
           isSample,
+          ...(returnedEvents ? { events: returnedEvents } : {}),
           ...saveResult,
         });
         if (isUnknown && !request.signal.aborted) {
@@ -740,6 +916,7 @@ export async function POST(request: Request) {
         send("delta", { text: unknownAnswer });
         const saveResult = await saveTurn(
           sessionId,
+          browserId,
           question,
           unknownAnswer,
           [],
@@ -781,6 +958,7 @@ export async function POST(request: Request) {
 
       const saveResult = await saveTurn(
         sessionId,
+        browserId,
         question,
         finalAnswer,
         finalSources,
@@ -812,5 +990,5 @@ export async function POST(request: Request) {
     } finally {
       if (timeoutHandle) clearTimeout(timeoutHandle);
     }
-  });
+  }, setCookieHeader);
 }

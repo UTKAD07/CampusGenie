@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import {
+  attachBrowserCookieHeader,
   buildAuthSetCookieHeader,
   createSignedSessionToken,
   forbiddenOriginResponse,
+  resolveOrCreateBrowserId,
   verifyDemoCredentials,
   verifySameOriginRequest,
 } from "@/lib/auth";
@@ -97,6 +99,8 @@ export async function POST(request: Request) {
   }
 
   const token = createSignedSessionToken(verification.email);
+  const { setCookieHeader: browserCookieHeader } =
+    resolveOrCreateBrowserId(request);
   const response = NextResponse.json(
     {
       authenticated: true,
@@ -108,5 +112,5 @@ export async function POST(request: Request) {
     }
   );
   response.headers.append("Set-Cookie", buildAuthSetCookieHeader(token));
-  return response;
+  return attachBrowserCookieHeader(response, browserCookieHeader);
 }

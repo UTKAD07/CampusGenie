@@ -4,13 +4,18 @@ import {
   createHash,
   createHmac,
   randomBytes,
+  randomUUID,
   timingSafeEqual,
 } from "crypto";
 import { NextResponse } from "next/server";
+import { normalizeSessionId } from "./session";
 
 export const AUTH_COOKIE_NAME = "cg_session";
+export const BROWSER_COOKIE_NAME = "cg_browser";
 export const AUTH_CSRF_HEADER = "x-requested-with";
 const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24 hours
+const BROWSER_TTL_SECONDS = 60 * 60 * 24 * 365; // 1 year
+const BROWSER_REFRESH_THRESHOLD_SECONDS = 60 * 60 * 24 * 180; // Refresh if < 180 days left
 
 interface SessionPayload {
   v: 1;
@@ -211,6 +216,145 @@ export function buildAuthSetCookieHeader(token: string): string {
 
 export function buildAuthClearCookieHeader(): string {
   return `${AUTH_COOKIE_NAME}=; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=0`;
+}
+
+interface BrowserPayload {
+  v: 1;
+  bid: string;
+  iat: number;
+  exp: number;
+}
+
+export function createSignedBrowserToken(browserId: string): string {
+  const normalized = normalizeSessionId(browserId);
+  if (!normalized) {
+    throw new Error("Invalid browser ID");
+  }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const payload: BrowserPayload = {
+    v: 1,
+    bid: normalized,
+    iat: nowSec,
+    exp: nowSec + BROWSER_TTL_SECONDS,
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url"
+  );
+  const signature = signEncodedPayload(encodedPayload);
+  return `${encodedPayload}.${signature}`;
+}
+
+function verifySignedBrowserTokenWithExpiry(
+  token: string
+): { browserId: string; exp: number } | null {
+  if (!token || typeof token !== "string") return null;
+
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+
+  const [encodedPayload, providedSig] = parts;
+  if (!encodedPayload || !providedSig) return null;
+
+  const expectedSig = signEncodedPayload(encodedPayload);
+  const providedBuf = Buffer.from(providedSig, "utf8");
+  const expectedBuf = Buffer.from(expectedSig, "utf8");
+
+  if (
+    providedBuf.length !== expectedBuf.length ||
+    !timingSafeEqual(providedBuf, expectedBuf)
+  ) {
+    return null;
+  }
+
+  let parsed: unknown;
+  try {
+    const rawJson = Buffer.from(encodedPayload, "base64url").toString("utf8");
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return null;
+  }
+
+  if (typeof parsed !== "object" || parsed === null) return null;
+  const candidate = parsed as Partial<BrowserPayload>;
+
+  if (
+    candidate.v !== 1 ||
+    typeof candidate.bid !== "string" ||
+    typeof candidate.exp !== "number" ||
+    !Number.isFinite(candidate.exp)
+  ) {
+    return null;
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (candidate.exp <= nowSec) {
+    return null;
+  }
+
+  const normalizedId = normalizeSessionId(candidate.bid);
+  if (!normalizedId) return null;
+
+  return {
+    browserId: normalizedId,
+    exp: candidate.exp,
+  };
+}
+
+export function verifySignedBrowserToken(token: string): string | null {
+  return verifySignedBrowserTokenWithExpiry(token)?.browserId ?? null;
+}
+
+export function getBrowserIdFromRequest(request: Request): string | null {
+  const cookies = parseCookieHeader(request.headers.get("cookie"));
+  const token = cookies[BROWSER_COOKIE_NAME];
+  if (!token) return null;
+  return verifySignedBrowserToken(token);
+}
+
+export function buildBrowserSetCookieHeader(token: string): string {
+  return `${BROWSER_COOKIE_NAME}=${encodeURIComponent(
+    token
+  )}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned; Max-Age=${BROWSER_TTL_SECONDS}`;
+}
+
+export function resolveOrCreateBrowserId(request: Request): {
+  browserId: string;
+  setCookieHeader?: string;
+} {
+  const cookies = parseCookieHeader(request.headers.get("cookie"));
+  const existingToken = cookies[BROWSER_COOKIE_NAME];
+  if (existingToken) {
+    const verified = verifySignedBrowserTokenWithExpiry(existingToken);
+    if (verified) {
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (verified.exp - nowSec < BROWSER_REFRESH_THRESHOLD_SECONDS) {
+        return {
+          browserId: verified.browserId,
+          setCookieHeader: buildBrowserSetCookieHeader(
+            createSignedBrowserToken(verified.browserId)
+          ),
+        };
+      }
+      return { browserId: verified.browserId };
+    }
+  }
+
+  const freshId = randomUUID().toLowerCase();
+  const signedToken = createSignedBrowserToken(freshId);
+  return {
+    browserId: freshId,
+    setCookieHeader: buildBrowserSetCookieHeader(signedToken),
+  };
+}
+
+export function attachBrowserCookieHeader(
+  response: NextResponse,
+  setCookieHeader?: string
+): NextResponse {
+  if (setCookieHeader) {
+    response.headers.append("Set-Cookie", setCookieHeader);
+  }
+  return response;
 }
 
 export function verifySameOriginRequest(request: Request): boolean {

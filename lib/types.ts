@@ -8,7 +8,8 @@ export type FaqCategory =
   | "Departments"
   | "Academics"
   | "Facilities"
-  | "Events";
+  | "Events"
+  | "Contact";
 
 export type DocumentType = "handbook" | "syllabus" | "events";
 
@@ -20,6 +21,16 @@ export const DOCUMENT_TYPE_OPTIONS: Array<{
   { value: "syllabus", label: "Syllabus" },
   { value: "events", label: "Events" },
 ];
+
+export interface CampusEventRecord {
+  id: string;
+  title: string;
+  date: string; // YYYY-MM-DD
+  time: string;
+  venue: string;
+  description: string;
+  isSample: boolean;
+}
 
 export interface SourceCitation {
   id: string;
@@ -37,10 +48,20 @@ export interface ChatMessageItem {
   text: string;
   timestamp: string;
   sources?: SourceCitation[];
-  variant?: "normal" | "unknown" | "error";
+  variant?: "normal" | "unknown" | "error" | "greeting";
   isSample?: boolean;
   isStreaming?: boolean;
   retryPrompt?: string;
+  suggestions?: string[];
+  events?: CampusEventRecord[];
+}
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messageCount: number;
 }
 
 export interface FaqItem {

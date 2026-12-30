@@ -64,58 +64,58 @@ export const LOCALIZED_SUGGESTIONS: Record<
 > = {
   en: {
     student: [
-      "What documents are needed for BCA admission?",
-      "When does the computer lab stay open?",
-      "How is internal assessment calculated?",
-      "What is the exact hostel curfew and mess fee?",
+      "Who is eligible for BCA admission?",
+      "Which documents are needed for admission?",
+      "What is the BCA fee?",
+      "How can I contact the college?",
     ],
     faculty: [
-      "Where can students view semester exam timetables?",
-      "Can students use the lab for project practice?",
-      "What core areas does the BCA program focus on?",
-      "Where can I find faculty leave approval records?",
+      "Which programme does the college offer?",
+      "Which university is the college affiliated with?",
+      "How many seats are there?",
+      "Where is the college?",
     ],
   },
   hi: {
     student: [
-      "BCA प्रवेश के लिए कौन से दस्तावेज़ चाहिए?",
-      "कंप्यूटर लैब कब खुली रहती है?",
-      "आंतरिक मूल्यांकन की गणना कैसे की जाती है?",
-      "हॉस्टल कर्फ्यू समय और मेस की सटीक फीस क्या है?",
+      "BCA प्रवेश के लिए कौन पात्र है?",
+      "प्रवेश के लिए कौन से दस्तावेज़ चाहिए?",
+      "BCA की फीस कितनी है?",
+      "मैं कॉलेज से कैसे संपर्क कर सकता हूँ?",
     ],
     faculty: [
-      "छात्र सेमेस्टर परीक्षा की समय-सारणी कहाँ देख सकते हैं?",
-      "क्या छात्र प्रोजेक्ट अभ्यास के लिए लैब का उपयोग कर सकते हैं?",
-      "BCA कार्यक्रम किन मुख्य क्षेत्रों पर केंद्रित है?",
-      "मैं फैकल्टी अवकाश स्वीकृति रिकॉर्ड कहाँ देख सकता हूँ?",
+      "कॉलेज कौन सा कार्यक्रम प्रदान करता है?",
+      "कॉलेज किस विश्वविद्यालय से संबद्ध है?",
+      "कुल कितनी सीटें हैं?",
+      "कॉलेज कहाँ स्थित है?",
     ],
   },
   mr: {
     student: [
-      "BCA प्रवेशासाठी कोणती कागदपत्रे लागतात?",
-      "संगणक प्रयोगशाळा कधी उघडी असते?",
-      "अंतर्गत मूल्यमापन कसे मोजले जाते?",
-      "वसतिगृहाची नेमकी कर्फ्यू वेळ आणि मेस फी किती आहे?",
+      "BCA प्रवेशासाठी कोण पात्र आहे?",
+      "प्रवेशासाठी कोणती कागदपत्रे लागतात?",
+      "BCA ची फी किती आहे?",
+      "मी कॉलेजशी कसा संपर्क साधू शकतो?",
     ],
     faculty: [
-      "विद्यार्थी सेमिस्टर परीक्षेचे वेळापत्रक कुठे पाहू शकतात?",
-      "विद्यार्थी प्रोजेक्ट सरावासाठी लॅब वापरू शकतात का?",
-      "BCA अभ्यासक्रम कोणत्या मुख्य विषयांवर भर देतो?",
-      "प्राध्यापकांच्या रजा मंजुरीच्या नोंदी कुठे मिळतील?",
+      "कॉलेज कोणता अभ्यासक्रम देते?",
+      "कॉलेज कोणत्या विद्यापीठाशी संलग्न आहे?",
+      "एकूण किती जागा आहेत?",
+      "कॉलेज कुठे आहे?",
     ],
   },
   kn: {
     student: [
-      "BCA ಪ್ರವೇಶಕ್ಕೆ ಯಾವ ದಾಖಲೆಗಳು ಬೇಕಾಗುತ್ತವೆ?",
-      "ಕಂಪ್ಯೂಟರ್ ಲ್ಯಾಬ್ ಯಾವಾಗ ತೆರೆದಿರುತ್ತದೆ?",
-      "ಆಂತರಿಕ ಮೌಲ್ಯಮಾಪನವನ್ನು ಹೇಗೆ ಲೆಕ್ಕಹಾಕಲಾಗುತ್ತದೆ?",
-      "ಹಾಸ್ಟೆಲ್ ಕರ್ಫ್ಯೂ ಸಮಯ ಮತ್ತು ಮೆಸ್ ಶುಲ್ಕ ನಿಖರವಾಗಿ ಎಷ್ಟು?",
+      "BCA ಪ್ರವೇಶಕ್ಕೆ ಯಾರು ಅರ್ಹರು?",
+      "ಪ್ರವೇಶಕ್ಕೆ ಯಾವ ದಾಖಲೆಗಳು ಬೇಕಾಗುತ್ತವೆ?",
+      "BCA ಶುಲ್ಕ ಎಷ್ಟು?",
+      "ಕಾಲೇಜನ್ನು ಹೇಗೆ ಸಂಪರ್ಕಿಸಬಹುದು?",
     ],
     faculty: [
-      "ವಿದ್ಯಾರ್ಥಿಗಳು ಸೆಮಿಸ್ಟರ್ ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಎಲ್ಲಿ ನೋಡಬಹುದು?",
-      "ಪ್ರಾಜೆಕ್ಟ್ ಅಭ್ಯಾಸಕ್ಕಾಗಿ ವಿದ್ಯಾರ್ಥಿಗಳು ಲ್ಯಾಬ್ ಬಳಸಬಹುದೇ?",
-      "BCA ಪದವಿ ಯಾವ ಮುಖ್ಯ ಕ್ಷೇತ್ರಗಳ ಮೇಲೆ ಕೇಂದ್ರೀಕರಿಸುತ್ತದೆ?",
-      "ಅಧ್ಯಾಪಕರ ರಜೆ ಅನುಮೋದನೆ ದಾಖಲೆಗಳು ಎಲ್ಲಿ ಸಿಗುತ್ತವೆ?",
+      "ಕಾಲೇಜು ಯಾವ ಕೋರ್ಸ್ ಅನ್ನು ನೀಡುತ್ತದೆ?",
+      "ಕಾಲೇಜು ಯಾವ ವಿಶ್ವವಿದ್ಯಾಲಯಕ್ಕೆ ಸಂಯೋಜಿತವಾಗಿದೆ?",
+      "ಎಷ್ಟು ಸೀಟುಗಳು ಇವೆ?",
+      "ಕಾಲೇಜು ಎಲ್ಲಿದೆ?",
     ],
   },
 };
@@ -129,35 +129,10 @@ export const LOCALIZED_FAQS: Partial<
   Record<AppLanguage, Record<string, LocalizedFaqText>>
 > = {
   hi: {
-    "faq-adm-1": {
-      question: "BCA प्रवेश के दौरान किन दस्तावेज़ों की आवश्यकता होती है?",
-      answer:
-        "SAMPLE: प्लेसहोल्डर दस्तावेज़ों में 10वीं और 12वीं/PUC की अंकतालिकाएँ, स्थानांतरण प्रमाणपत्र (TC), हाल के पासपोर्ट-आकार के फोटो और वैध पहचान पत्र शामिल हैं। लॉन्च से पहले इन्हें KLE Society's College of BCA, Gokak की आधिकारिक सूची से बदलें।",
-    },
-    "faq-adm-2": {
-      question: "BCA कार्यक्रम के लिए आवेदन करने हेतु कौन पात्र है?",
-      answer:
-        "SAMPLE: पात्रता PUC / 10+2 उत्तीर्ण करने के लिए वर्तमान विश्वविद्यालय नियमों पर निर्भर करती है। सटीक स्ट्रीम और प्रतिशत आवश्यकताओं की पुष्टि कॉलेज प्रवेश कार्यालय से करें।",
-    },
-    "faq-adm-3": {
-      question: "मैं अपना भरा हुआ प्रवेश फॉर्म कहाँ जमा करूँ?",
-      answer:
-        "SAMPLE: फॉर्म कार्यालय समय के दौरान कैंपस प्रवेश डेस्क पर जमा किए जाते हैं। सटीक तिथियों और डेस्क स्थान के लिए आधिकारिक परिपत्र देखें।",
-    },
-    "faq-fee-1": {
-      question: "BCA की वार्षिक ट्यूशन फीस कितनी है?",
-      answer:
-        "SAMPLE: अभी कोई आधिकारिक शुल्क राशि संग्रहीत नहीं है। कॉलेज लेखा कार्यालय से अनुमोदित शुल्क पत्र अपलोड करने के बाद ही सत्यापित ट्यूशन और परीक्षा शुल्क जोड़े जाएंगे।",
-    },
     "faq-fee-2": {
       question: "क्या छात्रवृत्ति या शुल्क रियायत उपलब्ध है?",
       answer:
         "SAMPLE: प्लेसहोल्डर नोट — आधिकारिक दिशानिर्देश अपलोड होने के बाद छात्र लागू सरकारी या संस्थागत छात्रवृत्तियों के बारे में लेखा डेस्क पर पूछताछ कर सकते हैं।",
-    },
-    "faq-dep-1": {
-      question: "अभी CampusGenie किन पाठ्यक्रमों को कवर करता है?",
-      answer:
-        "SAMPLE: यह संस्करण केवल KLE Society's College of BCA, Gokak के BCA विभाग की नमूना सामग्री को कवर करता है।",
     },
     "faq-dep-2": {
       question: "BCA कार्यक्रम किन मुख्य क्षेत्रों पर केंद्रित है?",
@@ -173,11 +148,6 @@ export const LOCALIZED_FAQS: Partial<
       question: "छात्र सेमेस्टर परीक्षा की समय-सारणी कहाँ देख सकते हैं?",
       answer:
         "SAMPLE: परीक्षा समय-सारणी तय होने पर कैंपस नोटिस बोर्ड पर लगाई जाती है और फैकल्टी समन्वयकों द्वारा साझा की जाती है।",
-    },
-    "faq-fac-1": {
-      question: "कंप्यूटर लैब और लाइब्रेरी का समय क्या है?",
-      answer:
-        "SAMPLE: प्लेसहोल्डर समय कार्यदिवसों में सुबह 9:00 AM से शाम 5:00 PM तक सूचीबद्ध है। वास्तविक कार्य समय की पुष्टि कैंपस कार्यालय से करें।",
     },
     "faq-fac-2": {
       question: "क्या छात्र प्रोजेक्ट अभ्यास के लिए लैब का उपयोग कर सकते हैं?",
@@ -196,35 +166,10 @@ export const LOCALIZED_FAQS: Partial<
     },
   },
   mr: {
-    "faq-adm-1": {
-      question: "BCA प्रवेशादरम्यान कोणती कागदपत्रे लागतात?",
-      answer:
-        "SAMPLE: नमुना कागदपत्रांमध्ये 10वी आणि 12वी/PUC गुणपत्रिका, शाळा सोडल्याचा दाखला (TC), अलीकडील पासपोर्ट आकाराचे फोटो आणि वैध ओळखपत्र यांचा समावेश आहे. अधिकृत लॉन्चपूर्वी KLE Society's College of BCA, Gokak च्या यादीनुसार बदल करा.",
-    },
-    "faq-adm-2": {
-      question: "BCA अभ्यासक्रमासाठी अर्ज करण्यास कोण पात्र आहे?",
-      answer:
-        "SAMPLE: पात्रता PUC / 10+2 उत्तीर्णतेसाठी सध्याच्या विद्यापीठ नियमांवर अवलंबून असते. नेमकी शाखा व टक्केवारीच्या अटींसाठी महाविद्यालयाच्या प्रवेश कार्यालयाशी संपर्क साधा.",
-    },
-    "faq-adm-3": {
-      question: "मी भरलेला प्रवेश अर्ज कुठे जमा करावा?",
-      answer:
-        "SAMPLE: अर्ज कार्यालयीन वेळेत कॅम्पस प्रवेश डेस्कवर जमा केले जातात. अचूक तारखा व डेस्क ठिकाणासाठी अधिकृत परिपत्रक तपासा.",
-    },
-    "faq-fee-1": {
-      question: "BCA साठी वार्षिक शिक्षण शुल्क किती आहे?",
-      answer:
-        "SAMPLE: अद्याप कोणतीही अधिकृत शुल्क रक्कम जतन केलेली नाही. महाविद्यालयाच्या लेखा विभागाकडून मंजूर शुल्क पत्रक अपलोड केल्यानंतरच अचूक शिक्षण व परीक्षा शुल्क जोडले जाईल.",
-    },
     "faq-fee-2": {
       question: "शिष्यवृत्ती किंवा शुल्क सवलत उपलब्ध आहे का?",
       answer:
         "SAMPLE: नमुना नोंद — अधिकृत मार्गदर्शक तत्त्वे अपलोड झाल्यानंतर विद्यार्थी शासकीय किंवा संस्थात्मक शिष्यवृत्तींबाबत लेखा डेस्कवर चौकशी करू शकतात.",
-    },
-    "faq-dep-1": {
-      question: "सध्या CampusGenie मध्ये कोणते अभ्यासक्रम समाविष्ट आहेत?",
-      answer:
-        "SAMPLE: या आवृत्तीत फक्त KLE Society's College of BCA, Gokak मधील BCA विभागाची नमुना माहिती समाविष्ट आहे.",
     },
     "faq-dep-2": {
       question: "BCA अभ्यासक्रम कोणत्या मुख्य क्षेत्रांवर लक्ष केंद्रित करतो?",
@@ -240,11 +185,6 @@ export const LOCALIZED_FAQS: Partial<
       question: "विद्यार्थी सेमिस्टर परीक्षेचे वेळापत्रक कुठे पाहू शकतात?",
       answer:
         "SAMPLE: परीक्षेचे वेळापत्रक निश्चित झाल्यावर कॅम्पस सूचना फलकावर लावले जाते आणि प्राध्यापक समन्वयकांद्वारे शेअर केले जाते.",
-    },
-    "faq-fac-1": {
-      question: "संगणक लॅब आणि ग्रंथालयाची वेळ काय आहे?",
-      answer:
-        "SAMPLE: नमुना वेळापत्रकानुसार कामाच्या दिवशी सकाळी 9:00 AM ते संध्याकाळी 5:00 PM पर्यंत सुरू राहते. अचूक वेळेची खात्री कॅम्पस कार्यालयात करा.",
     },
     "faq-fac-2": {
       question: "विद्यार्थी प्रोजेक्ट सरावासाठी लॅब वापरू शकतात का?",
@@ -263,35 +203,10 @@ export const LOCALIZED_FAQS: Partial<
     },
   },
   kn: {
-    "faq-adm-1": {
-      question: "BCA ಪ್ರವೇಶದ ಸಮಯದಲ್ಲಿ ಯಾವ ದಾಖಲೆಗಳು ಬೇಕಾಗುತ್ತವೆ?",
-      answer:
-        "SAMPLE: ಮಾದರಿ ದಾಖಲೆಗಳಲ್ಲಿ 10ನೇ ಮತ್ತು 12ನೇ/PUC ಅಂಕಪಟ್ಟಿಗಳು, ವರ್ಗಾವಣೆ ಪ್ರಮಾಣಪತ್ರ (TC), ಇತ್ತೀಚಿನ ಪಾಸ್‌ಪೋರ್ಟ್ ಗಾತ್ರದ ಫೋಟೋಗಳು ಮತ್ತು ಮಾನ್ಯ ಗುರುತಿನ ಚೀಟಿ ಸೇರಿವೆ. ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು KLE Society's College of BCA, Gokak ನ ಅಧಿಕೃತ ಪಟ್ಟಿಯೊಂದಿಗೆ ಬದಲಾಯಿಸಿ.",
-    },
-    "faq-adm-2": {
-      question: "BCA ಪದವಿಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಯಾರು ಅರ್ಹರು?",
-      answer:
-        "SAMPLE: ಅರ್ಹತೆಯು PUC / 10+2 ಪೂರ್ಣಗೊಳಿಸುವಿಕೆಗೆ ಪ್ರಸ್ತುತ ವಿಶ್ವವಿದ್ಯಾಲಯದ ನಿಯಮಗಳನ್ನು ಅವಲಂಬಿಸಿರುತ್ತದೆ. ನಿಖರವಾದ ವಿಭಾಗ ಮತ್ತು ಶೇಕಡಾವಾರು ಅಗತ್ಯಗಳನ್ನು ಕಾಲೇಜು ಪ್ರವೇಶ ಕಚೇರಿಯಲ್ಲಿ ದೃಢೀಕರಿಸಿ.",
-    },
-    "faq-adm-3": {
-      question: "ಭರ್ತಿ ಮಾಡಿದ ಪ್ರವೇಶ ಅರ್ಜಿಯನ್ನು ಎಲ್ಲಿ ಸಲ್ಲಿಸಬೇಕು?",
-      answer:
-        "SAMPLE: ಕಚೇರಿ ವೇಳೆಯಲ್ಲಿ ಕ್ಯಾಂಪಸ್ ಪ್ರವೇಶ ಡೆಸ್ಕ್‌ನಲ್ಲಿ ಅರ್ಜಿಗಳನ್ನು ಸಲ್ಲಿಸಲಾಗುತ್ತದೆ. ನಿಖರ ದಿನಾಂಕಗಳು ಮತ್ತು ಡೆಸ್ಕ್ ಸ್ಥಳಕ್ಕಾಗಿ ಅಧಿಕೃತ ಸುತ್ತೋಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
-    },
-    "faq-fee-1": {
-      question: "BCA ವಾರ್ಷಿಕ ಬೋಧನಾ ಶುಲ್ಕ ಎಷ್ಟು?",
-      answer:
-        "SAMPLE: ಇನ್ನೂ ಯಾವುದೇ ಅಧಿಕೃತ ಶುಲ್ಕ ಮೊತ್ತವನ್ನು ಸಂಗ್ರಹಿಸಲಾಗಿಲ್ಲ. ಕಾಲೇಜು ಖಾತೆ ಕಚೇರಿಯಿಂದ ಅನುಮೋದಿತ ಶುಲ್ಕ ಪಟ್ಟಿಯನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ನಂತರವೇ ದೃಢೀಕೃತ ಶುಲ್ಕಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ.",
-    },
     "faq-fee-2": {
       question: "ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಶುಲ್ಕ ರಿಯಾಯಿತಿಗಳು ಲಭ್ಯವಿದೆಯೇ?",
       answer:
         "SAMPLE: ಮಾದರಿ ಟಿಪ್ಪಣಿ — ಅಧಿಕೃತ ಮಾರ್ಗಸೂಚಿಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ನಂತರ ವಿದ್ಯಾರ್ಥಿಗಳು ಸರ್ಕಾರಿ ಅಥವಾ ಸಂಸ್ಥೆಯ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳ ಬಗ್ಗೆ ಖಾತೆ ಡೆಸ್ಕ್‌ನಲ್ಲಿ ವಿಚಾರಿಸಬಹುದು.",
-    },
-    "faq-dep-1": {
-      question: "ಈಗ CampusGenie ಯಾವ ಕೋರ್ಸ್‌ಗಳನ್ನು ಒಳಗೊಂಡಿದೆ?",
-      answer:
-        "SAMPLE: ಈ ಆವೃತ್ತಿಯು KLE Society's College of BCA, Gokak ನ BCA ವಿಭಾಗದ ಮಾದರಿ ವಿಷಯವನ್ನು ಮಾತ್ರ ಒಳಗೊಂಡಿದೆ.",
     },
     "faq-dep-2": {
       question: "BCA ಪದವಿ ಯಾವ ಮುಖ್ಯ ಕ್ಷೇತ್ರಗಳ ಮೇಲೆ ಕೇಂದ್ರೀಕರಿಸುತ್ತದೆ?",
@@ -307,11 +222,6 @@ export const LOCALIZED_FAQS: Partial<
       question: "ವಿದ್ಯಾರ್ಥಿಗಳು ಸೆಮಿಸ್ಟರ್ ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿಯನ್ನು ಎಲ್ಲಿ ನೋಡಬಹುದು?",
       answer:
         "SAMPLE: ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿಗಳನ್ನು ಅಂತಿಮಗೊಳಿಸಿದಾಗ ಕ್ಯಾಂಪಸ್ ಸೂಚನಾ ಫಲಕದಲ್ಲಿ ಪ್ರಕಟಿಸಲಾಗುತ್ತದೆ ಮತ್ತು ಅಧ್ಯಾಪಕ ಸಮನ್ವಯಕಾರರಿಂದ ಹಂಚಿಕೊಳ್ಳಲಾಗುತ್ತದೆ.",
-    },
-    "faq-fac-1": {
-      question: "ಕಂಪ್ಯೂಟರ್ ಲ್ಯಾಬ್ ಮತ್ತು ಲೈಬ್ರರಿ ಸಮಯ ಏನು?",
-      answer:
-        "SAMPLE: ಮಾದರಿ ಸಮಯವು ಕೆಲಸದ ದಿನಗಳಲ್ಲಿ ಬೆಳಿಗ್ಗೆ 9:00 AM ರಿಂದ ಸಂಜೆ 5:00 PM ರವರೆಗೆ ಇರುತ್ತದೆ. ನಿಜವಾದ ಸಮಯವನ್ನು ಕ್ಯಾಂಪಸ್ ಕಚೇರಿಯಲ್ಲಿ ದೃಢೀಕರಿಸಿ.",
     },
     "faq-fac-2": {
       question: "ಪ್ರಾಜೆಕ್ಟ್ ಅಭ್ಯಾಸಕ್ಕಾಗಿ ವಿದ್ಯಾರ್ಥಿಗಳು ಲ್ಯಾಬ್ ಬಳಸಬಹುದೇ?",
@@ -340,6 +250,8 @@ export interface UiDictionary {
     plannerDesc: string;
     faq: string;
     faqDesc: string;
+    admin: string;
+    adminDesc: string;
     newChat: string;
     openMenu: string;
     closeMenu: string;
@@ -352,6 +264,23 @@ export interface UiDictionary {
     languageLabel: string;
     stageBadge: string;
     stageNote: string;
+    recentChats: string;
+    today: string;
+    yesterday: string;
+    older: string;
+    noChatsYet: string;
+    loadingChats: string;
+    chatsLoadError: string;
+    retryLoadChats: string;
+    renameChat: string;
+    deleteChat: string;
+    confirmDeleteChat: string;
+    confirmBtn: string;
+    cancelBtn: string;
+    saveBtn: string;
+    chatTitlePlaceholder: string;
+    chatActionFailed: string;
+    untitledChat: string;
   };
   authModal: {
     demoBadge: string;
@@ -426,6 +355,11 @@ export interface UiDictionary {
     busyError: string;
     genericError: string;
     anonymousUnansweredNote: string;
+    todayAtAGlanceTitle: string;
+    nextEventLabel: string;
+    todaysStudyLabel: string;
+    addToCalendar: string;
+    upcomingEventsLabel: string;
   };
   planner: {
     badge: string;
@@ -579,6 +513,8 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       plannerDesc: "Weekly exam timetable",
       faq: "FAQ",
       faqDesc: "Browse by category",
+      admin: "Admin",
+      adminDesc: "Upload PDFs & FAQs",
       newChat: "New chat",
       openMenu: "Open menu",
       closeMenu: "Close menu",
@@ -591,6 +527,23 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       languageLabel: "Language",
       stageBadge: "Stage 5",
       stageNote: "Vector search over FAQs and uploaded PDFs with page citations.",
+      recentChats: "Recent chats",
+      today: "Today",
+      yesterday: "Yesterday",
+      older: "Older",
+      noChatsYet: "No saved chats yet.",
+      loadingChats: "Loading chats…",
+      chatsLoadError: "Could not load chat list.",
+      retryLoadChats: "Retry",
+      renameChat: "Rename",
+      deleteChat: "Delete",
+      confirmDeleteChat: "Delete this chat?",
+      confirmBtn: "Delete",
+      cancelBtn: "Cancel",
+      saveBtn: "Save",
+      chatTitlePlaceholder: "Conversation title",
+      chatActionFailed: "Could not update chat. Try again.",
+      untitledChat: "New chat",
     },
     authModal: {
       demoBadge: "Demo account",
@@ -677,6 +630,7 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
         Academics: "Academics",
         Facilities: "Facilities",
         Events: "Events",
+        Contact: "Contact",
       },
       streamOpenError: "The reply stream could not be opened. Please click Retry.",
       streamInterruptedError:
@@ -691,6 +645,11 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
         "Something went wrong while getting your answer. Please click Retry.",
       anonymousUnansweredNote:
         "Unanswered questions may be saved anonymously to help college staff improve answers.",
+      todayAtAGlanceTitle: "Today at a glance",
+      nextEventLabel: "Next upcoming event",
+      todaysStudyLabel: "Today's study session",
+      addToCalendar: "Add to calendar",
+      upcomingEventsLabel: "Upcoming events",
     },
     planner: {
       badge: "Study Planner",
@@ -867,6 +826,8 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       plannerDesc: "साप्ताहिक परीक्षा समय-सारणी",
       faq: "सामान्य प्रश्न",
       faqDesc: "श्रेणी के अनुसार देखें",
+      admin: "एडमिन",
+      adminDesc: "PDF और FAQ अपलोड करें",
       newChat: "नई चैट",
       openMenu: "मेनू खोलें",
       closeMenu: "मेनू बंद करें",
@@ -879,6 +840,23 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       languageLabel: "भाषा",
       stageBadge: "चरण 5",
       stageNote: "पेज संदर्भों के साथ FAQ और अपलोड PDF पर वेक्टर खोज।",
+      recentChats: "हाल की चैट",
+      today: "आज",
+      yesterday: "कल",
+      older: "पुरानी",
+      noChatsYet: "अभी कोई सहेजी गई चैट नहीं है।",
+      loadingChats: "चैट लोड हो रही हैं…",
+      chatsLoadError: "चैट सूची लोड नहीं हो सकी।",
+      retryLoadChats: "पुनः प्रयास करें",
+      renameChat: "नाम बदलें",
+      deleteChat: "हटाएँ",
+      confirmDeleteChat: "क्या यह चैट हटाएँ?",
+      confirmBtn: "हटाएँ",
+      cancelBtn: "रद्द करें",
+      saveBtn: "सहेजें",
+      chatTitlePlaceholder: "चैट का शीर्षक",
+      chatActionFailed: "चैट अपडेट नहीं हो सकी। फिर प्रयास करें।",
+      untitledChat: "नई चैट",
     },
     authModal: {
       demoBadge: "डेमो खाता",
@@ -965,6 +943,7 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
         Academics: "शैक्षणिक",
         Facilities: "सुविधाएँ",
         Events: "कार्यक्रम",
+        Contact: "संपर्क",
       },
       streamOpenError: "उत्तर स्ट्रीम खुल नहीं सकी। कृपया पुनः प्रयास करें।",
       streamInterruptedError:
@@ -978,6 +957,11 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       genericError: "उत्तर प्राप्त करते समय कोई त्रुटि हुई। कृपया पुनः प्रयास करें।",
       anonymousUnansweredNote:
         "अनुत्तरित प्रश्न गुमनाम रूप से सहेजे जा सकते हैं ताकि कॉलेज स्टाफ उत्तर बेहतर बना सके।",
+      todayAtAGlanceTitle: "आज एक नज़र में",
+      nextEventLabel: "अगला आगामी कार्यक्रम",
+      todaysStudyLabel: "आज का अध्ययन सत्र",
+      addToCalendar: "कैलेंडर में जोड़ें",
+      upcomingEventsLabel: "आगामी कार्यक्रम",
     },
     planner: {
       badge: "स्टडी प्लानर",
@@ -1154,6 +1138,8 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       plannerDesc: "साप्ताहिक परीक्षा वेळापत्रक",
       faq: "सामान्य प्रश्न",
       faqDesc: "वर्गानुसार पहा",
+      admin: "अॅडमिन",
+      adminDesc: "PDF आणि FAQ अपलोड करा",
       newChat: "नवीन चॅट",
       openMenu: "मेनू उघडा",
       closeMenu: "मेनू बंद करा",
@@ -1166,6 +1152,23 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       languageLabel: "भाषा",
       stageBadge: "टप्पा 5",
       stageNote: "पृष्ठ संदर्भांसह FAQ आणि अपलोड केलेल्या PDF वर वेक्टर शोध.",
+      recentChats: "अलीकडील चॅट",
+      today: "आज",
+      yesterday: "काल",
+      older: "जुनी",
+      noChatsYet: "अद्याप कोणतीही जतन केलेली चॅट नाही.",
+      loadingChats: "चॅट लोड होत आहेत…",
+      chatsLoadError: "चॅट यादी लोड करता आली नाही.",
+      retryLoadChats: "पुन्हा प्रयत्न करा",
+      renameChat: "नाव बदला",
+      deleteChat: "हटवा",
+      confirmDeleteChat: "ही चॅट हटवायची का?",
+      confirmBtn: "हटवा",
+      cancelBtn: "रद्द करा",
+      saveBtn: "जतन करा",
+      chatTitlePlaceholder: "चॅट शीर्षक",
+      chatActionFailed: "चॅट अपडेट करता आली नाही. पुन्हा प्रयत्न करा.",
+      untitledChat: "नवीन चॅट",
     },
     authModal: {
       demoBadge: "डेमो खाते",
@@ -1252,6 +1255,7 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
         Academics: "शैक्षणिक",
         Facilities: "सुविधा",
         Events: "कार्यक्रम",
+        Contact: "संपर्क",
       },
       streamOpenError: "उत्तर स्ट्रीम उघडता आला नाही. कृपया पुन्हा प्रयत्न करा.",
       streamInterruptedError:
@@ -1265,6 +1269,11 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       genericError: "उत्तर मिळवताना अडचण आली. कृपया पुन्हा प्रयत्न करा.",
       anonymousUnansweredNote:
         "उत्तर न मिळालेले प्रश्न निनावीपणे जतन केले जाऊ शकतात जेणेकरून कॉलेज स्टाफ उत्तरे सुधारू शकेल.",
+      todayAtAGlanceTitle: "आज थोडक्यात",
+      nextEventLabel: "पुढील आगामी कार्यक्रम",
+      todaysStudyLabel: "आजचे अभ्यास सत्र",
+      addToCalendar: "कॅलेंडरमध्ये जोडा",
+      upcomingEventsLabel: "आगामी कार्यक्रम",
     },
     planner: {
       badge: "स्टडी प्लॅनर",
@@ -1441,6 +1450,8 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       plannerDesc: "ವಾರದ ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ",
       faq: "ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು",
       faqDesc: "ವರ್ಗದ ಪ್ರಕಾರ ನೋಡಿ",
+      admin: "ನಿರ್ವಾಹಕ",
+      adminDesc: "PDF ಮತ್ತು FAQ ಅಪ್‌ಲೋಡ್",
       newChat: "ಹೊಸ ಚಾಟ್",
       openMenu: "ಮೆನು ತೆರೆಯಿರಿ",
       closeMenu: "ಮೆನು ಮುಚ್ಚಿ",
@@ -1453,6 +1464,23 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       languageLabel: "ಭಾಷೆ",
       stageBadge: "ಹಂತ 5",
       stageNote: "ಪುಟ ಉಲ್ಲೇಖಗಳೊಂದಿಗೆ FAQ ಮತ್ತು ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ PDF ಹುಡುಕಾಟ.",
+      recentChats: "ಇತ್ತೀಚಿನ ಚಾಟ್‌ಗಳು",
+      today: "ಇಂದು",
+      yesterday: "ನಿನ್ನೆ",
+      older: "ಹಳೆಯವು",
+      noChatsYet: "ಇನ್ನೂ ಯಾವುದೇ ಉಳಿಸಿದ ಚಾಟ್‌ಗಳಿಲ್ಲ.",
+      loadingChats: "ಚಾಟ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+      chatsLoadError: "ಚಾಟ್ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+      retryLoadChats: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+      renameChat: "ಹೆಸರು ಬದಲಿಸಿ",
+      deleteChat: "ಅಳಿಸಿ",
+      confirmDeleteChat: "ಈ ಚಾಟ್ ಅಳಿಸಬೇಕೇ?",
+      confirmBtn: "ಅಳಿಸಿ",
+      cancelBtn: "ರದ್ದುಮಾಡಿ",
+      saveBtn: "ಉಳಿಸಿ",
+      chatTitlePlaceholder: "ಚಾಟ್ ಶೀರ್ಷಿಕೆ",
+      chatActionFailed: "ಚಾಟ್ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      untitledChat: "ಹೊಸ ಚಾಟ್",
     },
     authModal: {
       demoBadge: "ಡೆಮೊ ಖಾತೆ",
@@ -1540,6 +1568,7 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
         Academics: "ಶೈಕ್ಷಣಿಕ",
         Facilities: "ಸೌಲಭ್ಯಗಳು",
         Events: "ಕಾರ್ಯಕ್ರಮಗಳು",
+        Contact: "ಸಂಪರ್ಕ",
       },
       streamOpenError:
         "ಉತ್ತರ ಸ್ಟ್ರೀಮ್ ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
@@ -1554,6 +1583,11 @@ export const UI_MESSAGES: Record<AppLanguage, UiDictionary> = {
       genericError: "ಉತ್ತರ ಪಡೆಯುವಾಗ ದೋಷ ಸಂಭವಿಸಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       anonymousUnansweredNote:
         "ಉತ್ತರ ಸಿಗದ ಪ್ರಶ್ನೆಗಳನ್ನು ಅನಾಮಧೇಯವಾಗಿ ಉಳಿಸಬಹುದು, ಇದರಿಂದ ಕಾಲೇಜು ಸಿಬ್ಬಂದಿ ಉತ್ತರಗಳನ್ನು ಸುಧಾರಿಸಬಹುದು.",
+      todayAtAGlanceTitle: "ಇಂದು ಒಂದು ನೋಟ",
+      nextEventLabel: "ಮುಂದಿನ ಕಾರ್ಯಕ್ರಮ",
+      todaysStudyLabel: "ಇಂದಿನ ಅಧ್ಯಯನ ಅವಧಿ",
+      addToCalendar: "ಕ್ಯಾಲೆಂಡರ್‌ಗೆ ಸೇರಿಸಿ",
+      upcomingEventsLabel: "ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳು",
     },
     planner: {
       badge: "ಸ್ಟಡಿ ಪ್ಲಾನರ್",
@@ -1768,6 +1802,11 @@ export interface ServerMessageStrings {
   quiz503: string;
   quizTimeout: string;
   quizGeneric: string;
+  conversationNotFound: string;
+  conversationForbidden: string;
+  conversationInvalidTitle: string;
+  conversationRenameFailed: string;
+  conversationDeleteFailed: string;
 }
 
 export const SERVER_MESSAGES: Record<AppLanguage, ServerMessageStrings> = {
@@ -1851,6 +1890,15 @@ export const SERVER_MESSAGES: Record<AppLanguage, ServerMessageStrings> = {
       "The request timed out before the quiz finished generating. Please click Try again.",
     quizGeneric:
       "Could not generate your quiz right now. Please click Try again.",
+    conversationNotFound: "Conversation not found.",
+    conversationForbidden:
+      "This conversation belongs to another browser session.",
+    conversationInvalidTitle:
+      "Please enter a chat title between 1 and 80 characters.",
+    conversationRenameFailed:
+      "Could not rename this conversation right now. Please try again.",
+    conversationDeleteFailed:
+      "Could not delete this conversation right now. Please try again.",
   },
   hi: {
     authMissingFields: "कृपया अपना ईमेल और पासवर्ड दोनों दर्ज करें।",
@@ -1933,6 +1981,14 @@ export const SERVER_MESSAGES: Record<AppLanguage, ServerMessageStrings> = {
       "क्विज़ बनने से पहले अनुरोध का समय समाप्त हो गया। कृपया फिर प्रयास करें।",
     quizGeneric:
       "अभी आपका क्विज़ नहीं बन सका। कृपया फिर प्रयास करें।",
+    conversationNotFound: "यह चैट नहीं मिली।",
+    conversationForbidden: "यह चैट किसी अन्य ब्राउज़र सत्र की है।",
+    conversationInvalidTitle:
+      "कृपया 1 से 80 अक्षरों के बीच चैट का शीर्षक दर्ज करें।",
+    conversationRenameFailed:
+      "अभी इस चैट का नाम बदला नहीं जा सका। कृपया फिर प्रयास करें।",
+    conversationDeleteFailed:
+      "अभी यह चैट हटाई नहीं जा सकी। कृपया फिर प्रयास करें।",
   },
   mr: {
     authMissingFields: "कृपया तुमचा ईमेल आणि पासवर्ड दोन्ही टाका.",
@@ -2015,6 +2071,14 @@ export const SERVER_MESSAGES: Record<AppLanguage, ServerMessageStrings> = {
       "क्विझ तयार होण्यापूर्वी विनंतीची वेळ संपली. कृपया पुन्हा प्रयत्न करा.",
     quizGeneric:
       "सध्या तुमची क्विझ तयार होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+    conversationNotFound: "ही चॅट सापडली नाही.",
+    conversationForbidden: "ही चॅट दुसऱ्या ब्राउझर सत्राची आहे.",
+    conversationInvalidTitle:
+      "कृपया 1 ते 80 अक्षरांदरम्यान चॅट शीर्षक टाका.",
+    conversationRenameFailed:
+      "सध्या या चॅटचे नाव बदलता आले नाही. कृपया पुन्हा प्रयत्न करा.",
+    conversationDeleteFailed:
+      "सध्या ही चॅट हटवता आली नाही. कृपया पुन्हा प्रयत्न करा.",
   },
   kn: {
     authMissingFields: "ದಯವಿಟ್ಟು ನಿಮ್ಮ ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಎರಡನ್ನೂ ನಮೂದಿಸಿ.",
@@ -2097,5 +2161,13 @@ export const SERVER_MESSAGES: Record<AppLanguage, ServerMessageStrings> = {
       "ರಸಪ್ರಶ್ನೆ ರಚನೆ ಪೂರ್ಣಗೊಳ್ಳುವ ಮೊದಲು ಸಮಯ ಮೀರಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     quizGeneric:
       "ಈಗ ನಿಮ್ಮ ರಸಪ್ರಶ್ನೆಯನ್ನು ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    conversationNotFound: "ಸಂಭಾಷಣೆ ಕಂಡುಬಂದಿಲ್ಲ.",
+    conversationForbidden: "ಈ ಸಂಭಾಷಣೆ ಬೇರೆ ಬ್ರೌಸರ್ ಸೆಷನ್‌ಗೆ ಸೇರಿದೆ.",
+    conversationInvalidTitle:
+      "ದಯವಿಟ್ಟು 1 ರಿಂದ 80 ಅಕ್ಷರಗಳ ನಡುವೆ ಚಾಟ್ ಶೀರ್ಷಿಕೆಯನ್ನು ನಮೂದಿಸಿ.",
+    conversationRenameFailed:
+      "ಈ ಸಂಭಾಷಣೆಯ ಹೆಸರನ್ನು ಈಗ ಬದಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    conversationDeleteFailed:
+      "ಈ ಸಂಭಾಷಣೆಯನ್ನು ಈಗ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   },
 };

@@ -16,9 +16,16 @@ export function AppShell({ activePath, children, onNewChat }: AppShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { status, isLoggingOut, openModal, logout } = useAuth();
   const { t } = useLanguage();
+  const lockViewport = activePath === "/";
 
   return (
-    <div className="flex min-h-dvh w-full">
+    <div
+      className={
+        lockViewport
+          ? "flex h-dvh w-full overflow-hidden"
+          : "flex min-h-dvh w-full"
+      }
+    >
       <Sidebar
         activePath={activePath}
         isOpen={sidebarOpen}
@@ -26,9 +33,15 @@ export function AppShell({ activePath, children, onNewChat }: AppShellProps) {
         onNewChat={onNewChat}
       />
 
-      <div className="flex flex-1 flex-col min-w-0 min-h-dvh">
+      <div
+        className={
+          lockViewport
+            ? "flex flex-1 flex-col min-w-0 h-dvh overflow-hidden"
+            : "flex flex-1 flex-col min-w-0 min-h-dvh"
+        }
+      >
         {/* Compact mobile top bar (single row, < 10% mobile height) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-white/12 bg-black/80 px-4 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-30 shrink-0 flex h-14 items-center justify-between gap-4 border-b border-white/12 bg-black/80 px-4 backdrop-blur-xl lg:hidden">
           <Link
             href="/"
             prefetch={false}
@@ -87,7 +100,15 @@ export function AppShell({ activePath, children, onNewChat }: AppShellProps) {
           </div>
         </header>
 
-        <main className="flex flex-1 flex-col min-w-0">{children}</main>
+        <main
+          className={
+            lockViewport
+              ? "flex flex-1 flex-col min-w-0 min-h-0 overflow-hidden"
+              : "flex flex-1 flex-col min-w-0"
+          }
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

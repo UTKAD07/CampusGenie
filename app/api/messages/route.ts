@@ -1,12 +1,23 @@
 import { NextResponse } from "next/server";
 import {
+  attachBrowserCookieHeader,
   forbiddenOriginResponse,
   getAuthSessionFromRequest,
+  getBrowserIdFromRequest,
+  resolveOrCreateBrowserId,
   unauthorizedResponse,
   verifySameOriginRequest,
 } from "@/lib/auth";
-import { SERVER_MESSAGES, normalizeLanguage } from "@/lib/i18n";
-import { getMessagesCollection, getMongoConfigStatus } from "@/lib/mongodb";
+import {
+  claimLegacySessionIfUnowned,
+  serializeStoredMessage,
+} from "@/lib/conversations";
+import { SERVER_MESSAGES, UI_MESSAGES, normalizeLanguage } from "@/lib/i18n";
+import {
+  getConversationsCollection,
+  getMessagesCollection,
+  getMongoConfigStatus,
+} from "@/lib/mongodb";
 import { SESSION_HEADER_NAME, normalizeSessionId } from "@/lib/session";
 
 const MAX_HISTORY_MESSAGES = 200;
@@ -20,34 +31,66 @@ export async function GET(request: Request) {
     return unauthorizedResponse(msg.authSignInRequiredHistory);
   }
 
+  const { browserId, setCookieHeader } = resolveOrCreateBrowserId(request);
+
   const sessionId = normalizeSessionId(
     request.headers.get(SESSION_HEADER_NAME)
   );
 
   if (!sessionId) {
-    return NextResponse.json(
-      { error: msg.chatSessionInvalid },
-      { status: 400 }
+    return attachBrowserCookieHeader(
+      NextResponse.json({ error: msg.chatSessionInvalid }, { status: 400 }),
+      setCookieHeader
     );
   }
 
   const configStatus = getMongoConfigStatus();
   if (configStatus !== "valid") {
     console.error(`[/api/messages GET] History storage unavailable (${configStatus}).`);
-    return NextResponse.json(
-      {
-        error: msg.chatHistoryReadFailed,
-        configured: false,
-      },
-      { status: 503 }
+    return attachBrowserCookieHeader(
+      NextResponse.json(
+        {
+          error: msg.chatHistoryReadFailed,
+          configured: false,
+        },
+        { status: 503 }
+      ),
+      setCookieHeader
     );
   }
 
   try {
+    const conversationsCol = await getConversationsCollection();
+    const existing = await conversationsCol.findOne(
+      { sessionId: { $eq: sessionId } },
+      { projection: { _id: 0, browserId: 1 } }
+    );
+
+    if (existing && existing.browserId !== browserId) {
+      return NextResponse.json(
+        { error: msg.conversationForbidden, code: "CONVERSATION_FORBIDDEN" },
+        { status: 403 }
+      );
+    }
+
+    if (!existing) {
+      await claimLegacySessionIfUnowned(
+        sessionId,
+        browserId,
+        UI_MESSAGES[language].nav.untitledChat
+      );
+    }
+
     const collection = await getMessagesCollection();
     const docs = await collection
       .find(
-        { sessionId: { $eq: sessionId } },
+        {
+          sessionId: { $eq: sessionId },
+          $or: [
+            { browserId: { $eq: browserId } },
+            { browserId: { $exists: false } },
+          ],
+        },
         {
           projection: {
             _id: 1,
@@ -64,30 +107,26 @@ export async function GET(request: Request) {
       .limit(MAX_HISTORY_MESSAGES)
       .toArray();
 
-    const messages = docs.map((doc) => ({
-      id: doc._id.toString(),
-      role: doc.role,
-      text: doc.text,
-      sources: Array.isArray(doc.sources) ? doc.sources : [],
-      timestamp:
-        doc.timestamp instanceof Date
-          ? doc.timestamp.toISOString()
-          : new Date(doc.timestamp).toISOString(),
-      variant: doc.variant ?? "normal",
-      isSample: Boolean(doc.isSample),
-    }));
-
-    return NextResponse.json({
-      messages,
-      configured: true,
-    });
+    return attachBrowserCookieHeader(
+      NextResponse.json(
+        {
+          messages: docs.map(serializeStoredMessage),
+          configured: true,
+        },
+        { headers: { "Cache-Control": "no-store" } }
+      ),
+      setCookieHeader
+    );
   } catch (error) {
     console.error("[/api/messages GET] History read failed:", error);
-    return NextResponse.json(
-      {
-        error: msg.chatHistoryReadFailed,
-      },
-      { status: 503 }
+    return attachBrowserCookieHeader(
+      NextResponse.json(
+        {
+          error: msg.chatHistoryReadFailed,
+        },
+        { status: 503 }
+      ),
+      setCookieHeader
     );
   }
 }
@@ -103,6 +142,14 @@ export async function DELETE(request: Request) {
   const authSession = getAuthSessionFromRequest(request);
   if (!authSession) {
     return unauthorizedResponse(msg.authSignInRequiredHistory);
+  }
+
+  const browserId = getBrowserIdFromRequest(request);
+  if (!browserId) {
+    return NextResponse.json(
+      { error: msg.conversationForbidden },
+      { status: 403 }
+    );
   }
 
   const sessionId = normalizeSessionId(
@@ -121,9 +168,31 @@ export async function DELETE(request: Request) {
   }
 
   try {
+    const conversationsCol = await getConversationsCollection();
+    const existing = await conversationsCol.findOne(
+      { sessionId: { $eq: sessionId } },
+      { projection: { _id: 0, browserId: 1 } }
+    );
+
+    if (existing && existing.browserId !== browserId) {
+      return NextResponse.json(
+        { error: msg.conversationForbidden },
+        { status: 403 }
+      );
+    }
+
+    await conversationsCol.deleteOne({
+      sessionId: { $eq: sessionId },
+      browserId: { $eq: browserId },
+    });
+
     const collection = await getMessagesCollection();
     const result = await collection.deleteMany({
       sessionId: { $eq: sessionId },
+      $or: [
+        { browserId: { $eq: browserId } },
+        { browserId: { $exists: false } },
+      ],
     });
     return NextResponse.json({
       deletedCount: result.deletedCount,
