@@ -27,3 +27,6 @@ Question → Gemini embedding → Pinecone search → Gemini answer with sources
 
 ## Note
 This is a student project. Some content is SAMPLE data, so verify admissions, fees and dates with the college.
+
+Login email: demo@email.com
+Login password: password
